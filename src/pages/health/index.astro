@@ -1,20 +1,216 @@
 ---
 import { getAllArticles, getAllCategories } from '../../lib/content';
+import { locations } from '../../config/locations';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import LibrarySearch from '../../components/LibrarySearch.astro';
 import LibraryNavigator from '../../components/LibraryNavigator.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import MediaProof from '../../components/MediaProof.astro';
+import GoogleReviewCarousel from '../../components/GoogleReviewCarousel.astro';
+import MeetClinicTeam from '../../components/MeetClinicTeam.astro';
+
 const articles = (await getAllArticles()).filter((a) => !a.data?.seo?.noindex).sort((a, b) => new Date(b.data.updatedAt).valueOf() - new Date(a.data.updatedAt).valueOf());
 const categories = (await getAllCategories()).filter((c) => !c.data?.seo?.noindex).sort((a, b) => (a.data.order || 999) - (b.data.order || 999));
-const selectedLetter = Astro.url.searchParams.get('letter')?.trim().toUpperCase() || '';
-const visibleArticles = selectedLetter ? articles.filter((article) => (article.data.title || '').charAt(0).toUpperCase() === selectedLetter) : articles;
+const pageSize = 30;
+const leadArticle = articles[0];
+const featuredArticles = articles.slice(1).filter((article, index, entries) =>
+  article.data.categorySlug !== leadArticle?.data.categorySlug &&
+  entries.findIndex((entry) => entry.data.categorySlug === article.data.categorySlug) === index
+).slice(0, 3);
+for (const article of articles.slice(1)) {
+  if (featuredArticles.length >= 3) break;
+  if (!featuredArticles.some((entry) => entry.id === article.id)) featuredArticles.push(article);
+}
+const featuredLocations = ['rpt-clinic-troy-mi', 'advanced-robotic-therapy-rochester-mi', 'naples-robotic-pain-relief-naples-fl']
+  .map((slug) => locations.find((location) => location.slug === slug))
+  .filter((location) => location !== undefined);
 ---
-<BaseLayout title="Health Library" description="Browse practical health articles by topic from the RPT Clinic Editorial Team."><div class="container section"><Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Health Library' }]} /><p class="eyebrow">Health Library</p><h1>Find health answers by topic.</h1><p class="lead">Search articles and filter by the health topic that matters to you.</p><p class="archive-count">Showing {visibleArticles.length} of {articles.length} articles</p><LibrarySearch articles={articles.map((article) => ({ id: article.id, title: article.data.title, excerpt: article.data.excerpt, category: article.data.category, tags: article.data.tags || [], readingTime: article.data.readingTime }))} categories={categories.map((category) => category.data.title)} /><div class="library-archive"><LibraryNavigator articles={articles.map((article) => ({ id: article.id, title: article.data.title }))} categories={categories.map((category) => ({ id: category.id, title: category.data.title }))} /><div class="article-grid archive-grid">{visibleArticles.map((article) => <ArticleCard article={article} />)}</div></div></div></BaseLayout>
+
+<BaseLayout title="Health Library" description="Browse practical health articles by topic from the RPT Clinic Editorial Team.">
+  <section class="library-hero">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Health Library' }]} />
+      <div class="hero-layout">
+        <div>
+          <p class="eyebrow">The RPT Clinic Health Library</p>
+          <h1>Answers for a healthier, more informed you.</h1>
+          <p class="lead">Explore practical articles on symptoms, movement, treatment, and everyday wellness.</p>
+          <a class="browse-link" href="#browse">Browse all {articles.length} articles <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-search">
+          <p class="search-kicker">What can we help you find?</p>
+          <LibrarySearch articles={articles.map((article) => ({ id: article.id, title: article.data.title, excerpt: article.data.excerpt, category: article.data.category, tags: article.data.tags || [], readingTime: article.data.readingTime }))} categories={categories.map((category) => category.data.title)} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <MediaProof carousel />
+
+  {leadArticle && <section class="section editorial-section">
+    <div class="container">
+      <div class="section-heading">
+        <div><p class="eyebrow">From the library</p><h2>Start exploring</h2></div>
+        <a class="text-link" href="#browse">Explore all articles <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="editorial-layout">
+        <div class="lead-story"><ArticleCard article={leadArticle} featured /></div>
+        <div class="story-list">
+          <p class="story-list-heading">More to discover</p>
+          {featuredArticles.map((article) => <ArticleCard article={article} horizontal />)}
+        </div>
+      </div>
+    </div>
+  </section>}
+
+  <section class="topic-section">
+    <div class="container">
+      <div class="section-heading">
+        <div><p class="eyebrow">Find your focus</p><h2>Explore by topic</h2></div>
+        <p>Start with the subject that matters to you.</p>
+      </div>
+      <div class="topic-links">
+        {categories.map((category) => <a href={`/topics/${category.id}`}><span aria-hidden="true">{category.data.icon}</span><strong>{category.data.title}</strong><span aria-hidden="true">↗</span></a>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section locations-section">
+    <div class="container">
+      <div class="section-heading">
+        <div><p class="eyebrow">Find a location</p><h2>Explore care near you</h2><p>Find participating clinics offering RX2600 Robotic Precision Therapy.</p></div>
+        <a class="text-link" href="/locations">View all locations <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="location-grid">
+        {featuredLocations.map((location) => <article class="location-card">
+          <p class="location-place">{location.city}, {location.region}</p>
+          <h3><a href={`/locations/${location.slug}`}>{location.name}</a></h3>
+          <address>{location.address}<br />{location.city}, {location.region} {location.postalCode}</address>
+          <a class="text-link" href={location.mapUrl}>View on Google Maps <span aria-hidden="true">↗</span></a>
+        </article>)}
+      </div>
+      <p class="location-note">Each participating clinic has its own care team and appointment process.</p>
+    </div>
+  </section>
+
+  <GoogleReviewCarousel />
+  <div class="container"><MeetClinicTeam /></div>
+
+  <section class="section archive-section" id="browse">
+    <div class="container">
+      <div class="section-heading">
+        <div><p class="eyebrow">The complete library</p><h2 id="archive-heading" tabindex="-1">Browse all articles</h2><p class="archive-count" data-archive-count aria-live="polite">Showing {Math.min(pageSize, articles.length)} of {articles.length} articles</p></div>
+        <a class="text-link" href="/health#browse" data-show-all hidden>Show all articles <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="library-archive">
+        <LibraryNavigator articles={articles.map((article) => ({ id: article.id, title: article.data.title }))} categories={categories.map((category) => ({ id: category.id, title: category.data.title }))} />
+        <div>
+          <div class="article-grid archive-grid" id="archive-grid" data-page-size={pageSize}>{articles.map((article, index) => <div data-archive-article data-title={article.data.title} hidden={index >= pageSize}><ArticleCard article={article} /></div>)}</div>
+          <p data-archive-empty hidden>No articles begin with this letter. <a href="/health#browse">Browse all articles</a>.</p>
+          <nav class="archive-pagination" data-archive-pagination aria-label="Article pages" hidden>
+            <button type="button" data-archive-previous aria-controls="archive-grid">Previous</button>
+            <span data-archive-page></span>
+            <button type="button" data-archive-next aria-controls="archive-grid">Next</button>
+          </nav>
+          <noscript><style>[data-archive-article][hidden] { display: block; } [data-archive-count] { display: none; }</style></noscript>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const letter = new URLSearchParams(window.location.search).get('letter')?.trim().toUpperCase() || '';
+  const grid = document.querySelector<HTMLElement>('#archive-grid');
+  const articles = Array.from(document.querySelectorAll<HTMLElement>('[data-archive-article]'));
+  const matching = articles.filter((article) => !letter || (article.dataset.title || '').toUpperCase().startsWith(letter));
+  const pageSize = Number(grid?.dataset.pageSize);
+  const count = document.querySelector<HTMLElement>('[data-archive-count]');
+  const empty = document.querySelector<HTMLElement>('[data-archive-empty]');
+  const showAll = document.querySelector<HTMLElement>('[data-show-all]');
+  const pagination = document.querySelector<HTMLElement>('[data-archive-pagination]');
+  const pageLabel = document.querySelector<HTMLElement>('[data-archive-page]');
+  const previous = document.querySelector<HTMLButtonElement>('[data-archive-previous]');
+  const next = document.querySelector<HTMLButtonElement>('[data-archive-next]');
+  const heading = document.querySelector<HTMLElement>('#archive-heading');
+  let page = 0;
+  const pages = Math.ceil(matching.length / pageSize);
+  const renderPage = () => {
+    const start = page * pageSize;
+    const shown = new Set(matching.slice(start, start + pageSize));
+    articles.forEach((article) => { article.hidden = !shown.has(article); });
+    if (count) count.textContent = `Showing ${matching.length ? start + 1 : 0}–${Math.min(start + pageSize, matching.length)} of ${matching.length} articles${letter ? ` beginning with ${letter}` : ''}`;
+    if (pageLabel) pageLabel.textContent = `Page ${page + 1} of ${pages}`;
+    if (previous) previous.disabled = page === 0;
+    if (next) next.disabled = page >= pages - 1;
+  };
+  if (empty) empty.hidden = matching.length > 0;
+  if (showAll) showAll.hidden = !letter;
+  if (pagination) pagination.hidden = pages <= 1;
+  renderPage();
+  const movePage = (direction: number) => {
+    page += direction;
+    renderPage();
+    heading?.focus();
+    heading?.scrollIntoView({ block: 'start' });
+  };
+  previous?.addEventListener('click', () => movePage(-1));
+  next?.addEventListener('click', () => movePage(1));
+</script>
+
 <style>
-	.library-archive { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; align-items: start; margin-top: 2rem; }
-	.archive-count { margin: 1rem 0 0; color: var(--brand-primary); font-size: .88rem; font-weight: 700; letter-spacing: .04em; }
-	.library-archive .archive-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
-	@media (max-width: 900px) { .library-archive { grid-template-columns: 1fr; } }
-	@media (max-width: 620px) { .library-archive .archive-grid { grid-template-columns: 1fr; } }
+  .library-hero { padding: 2rem 0 3.5rem; background: radial-gradient(circle at 85% 12%, #dcecff, transparent 35%), #f5f9fe; }
+  .hero-layout { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-top: 1rem; }
+  .library-hero h1 { max-width: 13ch; font-size: clamp(2.7rem, 5vw, 4.7rem); }
+  .library-hero .lead { max-width: 50ch; }
+  .browse-link { display: inline-block; margin-top: .75rem; font-weight: 750; }
+  .hero-search { padding: 1.5rem; border: 1px solid #d6e4f4; border-radius: 1rem; background: rgba(255,255,255,.7); }
+  .search-kicker { margin: 0; color: var(--brand-ink); font-size: 1.3rem; font-weight: 700; }
+  .hero-search :global(.library-search) { margin: 1rem 0 0; padding: 0; border: 0; background: transparent; box-shadow: none; backdrop-filter: none; }
+  .section-heading h2 { margin: .25rem 0 0; }
+  .section-heading > p, .section-heading div > p:not(.eyebrow) { margin: .6rem 0 0; color: var(--brand-muted); }
+  .editorial-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; }
+  .lead-story :global(.article-card) { height: 100%; padding: 0; }
+  .lead-story :global(.article-card-thumbnail) { aspect-ratio: 16 / 9; }
+  .lead-story :global(.article-card-content) { padding: 1.5rem; }
+  .lead-story :global(.article-card-content h2) { font-size: clamp(1.5rem, 2.5vw, 2.1rem); }
+  .story-list { display: grid; gap: .75rem; align-content: start; }
+  .story-list-heading { margin: 0; color: var(--brand-primary-dark); font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .topic-section { padding: 3.5rem 0; background: #eaf3ff; }
+  .topic-links { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+  .topic-links a { display: flex; align-items: center; gap: .75rem; min-height: 5rem; padding: 1rem; border: 1px solid #d4e3f5; border-radius: .75rem; background: #fff; color: var(--brand-ink); text-decoration: none; }
+  .topic-links a:hover { border-color: var(--brand-primary); color: var(--brand-primary); }
+  .topic-links a span:first-child { color: var(--brand-primary); font-size: 1.4rem; }
+  .topic-links a span:last-child { margin-left: auto; }
+  .location-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .location-card { padding: 1.5rem; border: 1px solid #d6e4f4; border-radius: .85rem; background: #fff; }
+  .location-place { margin: 0; color: var(--brand-primary); font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .location-card h3 { margin: .5rem 0; font-size: 1.25rem; }
+  .location-card h3 a { color: var(--brand-ink); text-decoration: none; }
+  .location-card h3 a:hover { color: var(--brand-primary); }
+  .location-card address { margin-bottom: 1rem; color: var(--brand-muted); font-style: normal; }
+  .location-note { margin: 1rem 0 0; color: var(--brand-muted); font-size: .9rem; }
+  .archive-section { scroll-margin-top: 6rem; }
+  .library-archive { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  .archive-section .archive-count { color: var(--brand-muted); font-size: .9rem; }
+  .library-archive .archive-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .archive-pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 2rem; }
+  .archive-pagination[hidden] { display: none; }
+  .archive-pagination button { padding: .65rem 1rem; border: 1px solid #b8cbe2; border-radius: .4rem; background: #fff; color: var(--brand-primary-dark); font: inherit; font-weight: 700; cursor: pointer; }
+  .archive-pagination button:disabled { opacity: .45; cursor: default; }
+  .archive-pagination button:focus-visible { outline: 3px solid #1e63d6; outline-offset: 3px; }
+  #archive-heading { scroll-margin-top: 7rem; }
+  @media (max-width: 900px) {
+    .hero-layout, .editorial-layout { grid-template-columns: 1fr; }
+    .library-archive { grid-template-columns: 1fr; }
+    .topic-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 620px) {
+    .library-hero { padding: 1.5rem 0 2.5rem; }
+    .hero-search { padding: 1rem; }
+    .location-grid, .library-archive .archive-grid { grid-template-columns: 1fr; }
+    .topic-links { grid-template-columns: 1fr 1fr; }
+    .topic-links a { padding: .8rem; font-size: .9rem; }
+  }
 </style>

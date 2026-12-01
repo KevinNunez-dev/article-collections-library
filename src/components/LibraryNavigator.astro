@@ -41,7 +41,7 @@ const letters = [...new Set(alphabeticalArticles.map((article) => (article.title
     <p>Article directory</p>
     <div class="navigator-results">
       {letters.map((letter) => (
-        <a class="navigator-letter" href={`/health?letter=${letter}`} aria-label={letter === '5' ? 'View articles beginning with a number' : `View articles beginning with ${letter}`}>{letter === '5' ? ' 0-9' : letter}</a>
+        <a class="navigator-letter" href={`/health?letter=${letter}#browse`} aria-label={letter === '5' ? 'View articles beginning with a number' : `View articles beginning with ${letter}`}>{letter === '5' ? ' 0-9' : letter}</a>
       ))}
     </div>
   </nav>

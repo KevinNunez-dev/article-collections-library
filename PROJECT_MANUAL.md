@@ -216,7 +216,7 @@ The archive’s left-side A-Z browsing and topic navigation is in:
 src/components/LibraryNavigator.astro
 ```
 
-The navigator shows three articles per letter folder. `View all` links use `/health?letter=A`; sidebar searches use `/health?q=term`.
+The navigator's letter links use `/health?letter=A`; sidebar searches use `/health?q=term`. The health archive shows 30 articles per page, ordered by most recently updated. Its page controls and A-Z filter apply to the complete archive; library search also searches all articles.
 
 ## Article Page Components
 
