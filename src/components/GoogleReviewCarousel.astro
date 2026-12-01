@@ -10,7 +10,7 @@ import { googleReviews } from '../config/googleReviews';
         <h2 id="google-reviews-heading">What Our Patients Say</h2>
         <p class="intro">Experiences shared by patients and families at RPT Clinic in Troy.</p>
       </div>
-      <a class="rating-summary" href={googleReviews.profileUrl} target="_blank" rel="noopener noreferrer">
+      <a class="rating-summary" href={googleReviews.profileUrl} target="_blank" rel="noopener noreferrer" data-health-event="google_reviews">
         <span class="rating-number">{googleReviews.rating}</span>
         <span>
           <span class="summary-stars" aria-hidden="true">★★★★★</span>
@@ -45,7 +45,7 @@ import { googleReviews } from '../config/googleReviews';
 
     <div class="reviews-footer">
       <p>These are individual experiences; results vary. Excerpts may be shortened.</p>
-      <a href={googleReviews.profileUrl} target="_blank" rel="noopener noreferrer">Read reviews on Google <span aria-hidden="true">↗</span></a>
+      <a href={googleReviews.profileUrl} target="_blank" rel="noopener noreferrer" data-health-event="google_reviews">Read reviews on Google <span aria-hidden="true">↗</span></a>
     </div>
   </div>
 </section>

@@ -218,6 +218,35 @@ src/components/LibraryNavigator.astro
 
 The navigator's letter links use `/health?letter=A`; sidebar searches use `/health?q=term`. The health archive shows 30 articles per page, ordered by most recently updated. Its page controls and A-Z filter apply to the complete archive; library search also searches all articles.
 
+## Health Library Analytics
+
+The health library has optional, consent-based aggregate analytics. It is **off by default**. When enabled, the footer links to the library privacy notice and opens analytics preferences. Acceptance or refusal is stored in the browser's local storage; no optional analytics request is sent until the visitor accepts. The separate clinic landing pages use `src/landing/layouts/LandingLayout.astro` and retain their existing tracking; this consent control does not govern them.
+
+The tracker sends only an allowlisted event and a broad library section to a separate Cloudflare Worker endpoint, without cookies, a referrer, article URLs, search terms, form data, or a visitor ID. It counts page views and selected article, topic, location, directions, review, appointment, and treatment-link clicks. The counts do not identify individual articles or visitors and are not confirmed appointments. The endpoint rejects unexpected fields; Cloudflare may still process network-level information to deliver and secure requests. Have clinic leadership and legal counsel review the library privacy notice, the general clinic policy, existing landing-page tracking, and any consent obligations before enabling or publishing.
+
+### Setup and activation
+
+1. Authenticate Wrangler to the intended Cloudflare account and deploy the collector with `npx wrangler deploy --config wrangler.analytics.jsonc`. The collector is separate from the site and must remain public; the GitHub Pages workflow does not deploy it. Its configured allowed origin is `https://rptclinic.com`.
+2. The collector endpoint is `https://health-library-analytics.kevin-nunez-dev.workers.dev/health/_events`. Before enabling the site, send a JSON POST to that URL with `Origin: https://rptclinic.com`, content type `application/json`, and body `{"event":"page_view","section":"library"}`. Confirm HTTP 204 and query the dataset as described below. Invalid fields and untrusted origins should be rejected. Account for test activity when interpreting results.
+3. Deploy the reporting Worker with `npx wrangler deploy --config wrangler.dashboard.jsonc`. Cloudflare Access protects all traffic to **only** `health-library-dashboard` with the approved Cloudflare account members policy; other members of that account may also sign in. Do not enable account-wide Worker protection: the collector must remain public. The dashboard fails closed until an authenticated Access context is present. Verify both anonymous denial and authorized login, and confirm the report can query the dataset.
+4. Set `PUBLIC_HEALTH_ANALYTICS_ENABLED=true` and `PUBLIC_HEALTH_ANALYTICS_ENDPOINT` to the collector URL **at build time** only after the collector and privacy checks work. For the production Cloudflare Worker build, configure both under **Settings > Builds > Variables and secrets**, preserving existing variables. The user describes a SiteGround script in the `health` folder that fetches the Cloudflare deployment for `rptclinic.com/health/`; its operation and timing must be verified separately. For the independent GitHub Pages workflow, set both repository Actions variables if that target also needs analytics. Leaving the enabled variable unset or `false` keeps the banner and tracker off.
+5. On the deployed `/health/` site, verify that declining sends no event, accepting sends a page view and a test click, and changing the footer preference to decline stops further requests. Inspect the event payload and network request for unwanted data. Verify the privacy page and mobile banner. Do not claim a live deployment or successful collection until these checks pass.
+
+The Worker accepts only exact event/section values from `src/lib/healthAnalytics.js`; it does not authenticate visitors, so automated or forged events can affect counts. Consider Cloudflare rate limiting and monitoring for abuse. The frontend uses `keepalive` requests, but browser blockers, network errors, and navigation can prevent some events from being recorded.
+
+### Viewing counts
+
+Once Access has been configured and verified, open `https://health-library-dashboard.kevin-nunez-dev.workers.dev/` and sign in as an authorized Cloudflare account member. The dashboard supports 24-hour, 7-day, and 30-day views. It remains unavailable until Access is configured.
+
+The dataset `health_library_events` is created after the first successful write. Alternatively, use Cloudflare's [Analytics Engine SQL API](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/) with a private account API token having **Account Analytics Read** permission; never put the token in browser code or the repository. In PowerShell, set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` securely in your shell and run:
+
+```powershell
+.\scripts\health-analytics-report.ps1
+.\scripts\health-analytics-report.ps1 -Days 7
+```
+
+The reports show aggregate counts for the requested period, weighted for Cloudflare sampling. Cloudflare currently retains Analytics Engine data for three months. These counts do not measure unique visitors; review [limits and pricing](https://developers.cloudflare.com/analytics/analytics-engine/pricing/) before deployment.
+
 ## Article Page Components
 
 All health articles use one template:
@@ -325,7 +354,7 @@ The production build command in `package.json` is:
 npm run build
 ```
 
-The generated static site is in `dist/`. Do not manually edit `dist`; edit files in `src/` or `public/`, then rebuild. The repository also contains a GitHub Pages workflow that publishes `dist` to its configured Pages target. A successful run confirms that target received a deployment; it does not, by itself, prove that the intended public `rptclinic.com` URL is serving the change. Confirm the configured production host and verify the public URL separately. The presence of `wrangler.jsonc` is not proof that a Cloudflare deployment was performed.
+The generated static site is in `dist/`. Do not manually edit `dist`; edit files in `src/` or `public/`, then rebuild. Pushing `main` triggers the connected Cloudflare Worker build and deployment. The user describes a SiteGround script in the `health` folder that fetches that deployment for `rptclinic.com/health/`; verify its operation and timing rather than assuming propagation. The repository also contains an independent GitHub Pages workflow. A successful deployment to either target does not by itself prove that the public clinic URL is serving the change.
 
 Typical source-control workflow:
 
@@ -340,7 +369,7 @@ git push origin main
 
 Replace the example path with the exact intended files. Review `git status` before staging to ensure no raw HEIC/MOV assets or unrelated changes are included.
 
-After pushing, inspect the relevant Actions run and its deployment result. Treat these as separate confirmations:
+After pushing, inspect the Cloudflare build and deployment result, then verify the public clinic URL. Treat these as separate confirmations:
 
 1. **Committed:** the intended change is in the repository.
 2. **Build passed:** the production build completed successfully.

@@ -1,0 +1,19 @@
+---
+import { clinic } from '../config/clinic';
+---
+<div class="container reading-width section prose">
+  <h1>Health Library Privacy Notice</h1>
+  <p>This notice describes the optional analytics used by the RPT Clinic Health Library. Other RPT Clinic websites, clinic landing pages, and third-party sites may use different technologies and policies. Read the clinic's <a href="https://rptclinic.com/wp-content/uploads/2025/07/Privacy-Notice-RPT.docx.pdf">general privacy notice</a> for more information.</p>
+
+  <h2>Optional library analytics</h2>
+  <p>When analytics is enabled and you accept it, we count general page views and selected actions, such as opening an article, choosing a topic, viewing locations, or clicking an appointment or treatment link. We use these counts to understand which parts of the library are useful and improve the site.</p>
+  <p>The analytics request contains an event type and a broad section of the library. It does not include your search terms, article addresses, names, contact information, form contents, or a tracking identifier. Counts are not a record of unique people or completed appointments.</p>
+  <p>We use Cloudflare Workers Analytics Engine to store these events. Cloudflare may process technical information needed to deliver and secure requests, such as IP addresses. The analytics dataset retains events for up to three months under <a href="https://developers.cloudflare.com/analytics/analytics-engine/limits/">Cloudflare's current limits</a>.</p>
+
+  <h2>Your choice</h2>
+  <p>Optional library analytics is off until you accept it. You can decline or change your choice at any time using “Analytics preferences” in the library footer when analytics is enabled. Your choice is saved in this browser's local storage; clearing browser storage removes it. The library analytics does not set an analytics cookie.</p>
+  <p>Analytics preferences apply to this library's optional analytics only. Embedded maps, external links, and other clinic pages or services may have their own data practices. Visit their privacy notices for details.</p>
+
+  <h2>Contact</h2>
+  <p>For privacy questions, contact RPT Clinic at <a href={`mailto:${clinic.email}`}>{clinic.email}</a> or <a href={`tel:${clinic.phoneHref}`}>{clinic.phone}</a>. Please do not include sensitive health information in an email.</p>
+</div>

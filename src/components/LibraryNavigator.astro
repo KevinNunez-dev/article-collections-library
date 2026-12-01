@@ -33,7 +33,7 @@ const letters = [...new Set(alphabeticalArticles.map((article) => (article.title
   <nav class="navigator-topics" aria-label="Health topics">
     <p>Topics</p>
     <ul>
-      {categories.map((category) => <li><a href={`/topics/${category.id}`}>{category.title}</a></li>)}
+      {categories.map((category) => <li><a href={`/topics/${category.id}`} data-health-event="topic_open">{category.title}</a></li>)}
     </ul>
   </nav>
 

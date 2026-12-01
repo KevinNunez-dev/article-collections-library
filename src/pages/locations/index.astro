@@ -28,11 +28,11 @@ import { locations } from '../../config/locations';
           {locations.map((location, index) => (
             <article class="location-card" data-location-card data-postal-prefix={location.postalCode.slice(0, 3)} data-search={`${location.name} ${location.address} ${location.city} ${location.region} ${location.postalCode}`.toLowerCase()}>
               <p class="location-number">{String(index + 1).padStart(2, '0')}</p>
-              <h2><a href={`/locations/${location.slug}`}>{location.name}</a></h2>
+              <h2><a href={`/locations/${location.slug}`} data-health-event="locations_open">{location.name}</a></h2>
               <address>{location.address}<br />{location.city}, {location.region} {location.postalCode}</address>
               <div class="location-actions">
-                <a class="text-link" href={`/locations/${location.slug}`}>View location</a>
-                <a class="text-link" href={location.mapUrl}>Directions</a>
+                <a class="text-link" href={`/locations/${location.slug}`} data-health-event="locations_open">View location</a>
+                <a class="text-link" href={location.mapUrl} data-health-event="directions">Directions</a>
               </div>
             </article>
           ))}

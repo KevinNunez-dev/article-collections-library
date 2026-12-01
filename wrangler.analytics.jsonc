@@ -1,0 +1,11 @@
+{
+  "name": "health-library-analytics",
+  "main": "analytics/health-events.js",
+  "compatibility_date": "2026-08-26",
+  "vars": {
+    "ALLOWED_ORIGIN": "https://rptclinic.com"
+  },
+  "analytics_engine_datasets": [
+    { "binding": "HEALTH_ANALYTICS", "dataset": "health_library_events" }
+  ]
+}

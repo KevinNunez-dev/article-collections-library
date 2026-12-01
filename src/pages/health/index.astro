@@ -71,7 +71,7 @@ const featuredLocations = ['rpt-clinic-troy-mi', 'advanced-robotic-therapy-roche
         <p>Start with the subject that matters to you.</p>
       </div>
       <div class="topic-links">
-        {categories.map((category) => <a href={`/topics/${category.id}`}><span aria-hidden="true">{category.data.icon}</span><strong>{category.data.title}</strong><span aria-hidden="true">↗</span></a>)}
+        {categories.map((category) => <a href={`/topics/${category.id}`} data-health-event="topic_open"><span aria-hidden="true">{category.data.icon}</span><strong>{category.data.title}</strong><span aria-hidden="true">↗</span></a>)}
       </div>
     </div>
   </section>
@@ -80,14 +80,14 @@ const featuredLocations = ['rpt-clinic-troy-mi', 'advanced-robotic-therapy-roche
     <div class="container">
       <div class="section-heading">
         <div><p class="eyebrow">Find a location</p><h2>Explore care near you</h2><p>Find participating clinics offering RX2600 Robotic Precision Therapy.</p></div>
-        <a class="text-link" href="/locations">View all locations <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="/locations" data-health-event="locations_open">View all locations <span aria-hidden="true">→</span></a>
       </div>
       <div class="location-grid">
         {featuredLocations.map((location) => <article class="location-card">
           <p class="location-place">{location.city}, {location.region}</p>
-          <h3><a href={`/locations/${location.slug}`}>{location.name}</a></h3>
+          <h3><a href={`/locations/${location.slug}`} data-health-event="locations_open">{location.name}</a></h3>
           <address>{location.address}<br />{location.city}, {location.region} {location.postalCode}</address>
-          <a class="text-link" href={location.mapUrl}>View on Google Maps <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href={location.mapUrl} data-health-event="directions">View on Google Maps <span aria-hidden="true">↗</span></a>
         </article>)}
       </div>
       <p class="location-note">Each participating clinic has its own care team and appointment process.</p>

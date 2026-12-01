@@ -23,7 +23,7 @@ const isRptClinic = location.slug === 'rpt-clinic-troy-mi';
       <h1>{location.name}</h1>
       <p class="lead">Explore location details and contact this clinic directly to learn about assessment-led care and appointment availability.</p>
       <div class="hero-actions">
-        <a class="button" href={location.mapUrl}>Get directions <span aria-hidden="true">→</span></a>
+        <a class="button" href={location.mapUrl} data-health-event="directions">Get directions <span aria-hidden="true">→</span></a>
         {location.phone && <a class="hero-call" href={`tel:${location.phoneHref}`}>Call {location.phone}</a>}
       </div>
     </div>
@@ -37,14 +37,14 @@ const isRptClinic = location.slug === 'rpt-clinic-troy-mi';
         <p class="label">Address</p>
         <address>{location.address}<br />{location.city}, {location.region} {location.postalCode}</address>
         <div class="detail-actions">
-          <a class="button" href={location.mapUrl}>Get directions</a>
+          <a class="button" href={location.mapUrl} data-health-event="directions">Get directions</a>
           {location.phone && <a class="button button-outline" href={`tel:${location.phoneHref}`}>Call {location.phone}</a>}
           {location.website && <a class="text-link" href={location.website}>Visit clinic website</a>}
         </div>
         <h2>Care at this location</h2>
         <p>Contact {location.name} to ask about its assessment process, services, costs, and whether RX2600 therapy may be appropriate for your needs.</p>
         <p>Each participating location has its own care team and appointment process. Treatment plans and individual responses vary.</p>
-        {isRptClinic && <a class="text-link" href={brand.appointmentUrl}>Request an appointment with RPT Clinic →</a>}
+        {isRptClinic && <a class="text-link" href={brand.appointmentUrl} data-health-event="appointment">Request an appointment with RPT Clinic →</a>}
       </div>
       <div class="location-map"><iframe title={`Map for ${location.name}`} src={`https://www.google.com/maps?output=embed&q=${mapQuery}`} loading="lazy"></iframe></div>
     </div>
@@ -60,7 +60,7 @@ const isRptClinic = location.slug === 'rpt-clinic-troy-mi';
       </div>
       <div class="next-links">
         <a class="button" href="/health/">Explore the health library</a>
-        <a class="text-link" href="/locations/">View all locations →</a>
+        <a class="text-link" href="/locations/" data-health-event="locations_open">View all locations →</a>
       </div>
     </div>
   </section>

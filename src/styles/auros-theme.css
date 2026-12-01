@@ -9,6 +9,7 @@
 }
 
 body { background: linear-gradient(180deg, #ffffff 0%, #f7faff 52%, #ffffff 100%); color: var(--brand-ink); }
+.container:where(:not(.narrow):not(.reading-width):not(.article-wide)) { width: min(1344px, calc(100% - 2rem)); }
 a { color: var(--brand-primary); }
 a:hover { color: var(--brand-primary-dark); }
 .site-header { border-bottom-color: #dce6f2; background: rgba(255, 255, 255, .88); backdrop-filter: blur(18px); }

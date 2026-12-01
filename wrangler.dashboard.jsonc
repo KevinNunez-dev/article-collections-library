@@ -1,0 +1,6 @@
+{
+  "name": "health-library-dashboard",
+  "main": "analytics/health-dashboard.js",
+  "compatibility_date": "2026-08-26",
+  "analytics": { "binding": "ANALYTICS_SQL" }
+}
