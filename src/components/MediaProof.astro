@@ -44,25 +44,24 @@ const media = [
 
 <script>
   import Swiper from 'swiper';
-  import { A11y } from 'swiper/modules';
+  import { A11y, Autoplay } from 'swiper/modules';
+  import { configureCarouselAutoplay } from '../lib/carouselAutoplay';
   import 'swiper/css';
 
   document.querySelectorAll<HTMLElement>('.media-carousel').forEach((section) => {
     const links = section.querySelector<HTMLElement>('[data-media-links]');
     if (!links) return;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const swiper = new Swiper(links, {
-      modules: [A11y],
+      modules: [A11y, Autoplay],
       a11y: { slideLabelMessage: '' },
+      autoplay: { delay: 5000, disableOnInteraction: false },
       loop: true,
       slidesPerView: 2,
       spaceBetween: 16,
-      speed: reducedMotion.matches ? 0 : 300,
+      speed: 600,
       breakpoints: { 760: { slidesPerView: 4 } },
     });
-    reducedMotion.addEventListener('change', () => {
-      swiper.params.speed = reducedMotion.matches ? 0 : 300;
-    });
+    configureCarouselAutoplay(swiper, links);
     links.addEventListener('keydown', (event) => {
       if (event.target !== links || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
       event.preventDefault();

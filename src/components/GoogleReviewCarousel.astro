@@ -49,26 +49,25 @@ import { googleReviews } from '../config/googleReviews';
 
 <script>
   import Swiper from 'swiper';
-  import { A11y } from 'swiper/modules';
+  import { A11y, Autoplay } from 'swiper/modules';
+  import { configureCarouselAutoplay } from '../lib/carouselAutoplay';
   import 'swiper/css';
 
   document.querySelectorAll<HTMLElement>('[data-review-carousel]').forEach((carousel) => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const swiper = new Swiper(carousel, {
-      modules: [A11y],
+      modules: [A11y, Autoplay],
       a11y: { slideRole: 'listitem' },
+      autoplay: { delay: 8000, disableOnInteraction: false },
       loop: true,
       slidesPerView: 1,
       spaceBetween: 16,
-      speed: reducedMotion.matches ? 0 : 300,
+      speed: 600,
       breakpoints: {
         540: { slidesPerView: 2 },
         800: { slidesPerView: 3 },
       },
     });
-    reducedMotion.addEventListener('change', () => {
-      swiper.params.speed = reducedMotion.matches ? 0 : 300;
-    });
+    configureCarouselAutoplay(swiper, carousel);
     carousel.addEventListener('keydown', (event) => {
       if (event.target !== carousel || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
       event.preventDefault();
