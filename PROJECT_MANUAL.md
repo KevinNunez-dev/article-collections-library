@@ -236,7 +236,7 @@ The Worker accepts only exact event/section values from `src/lib/healthAnalytics
 
 ### Viewing counts
 
-Once Access has been configured and verified, open `https://health-library-dashboard.kevin-nunez-dev.workers.dev/` and sign in as an authorized Cloudflare account member. The dashboard supports 24-hour, 7-day, and 30-day views. It remains unavailable until Access is configured.
+Once Access has been configured and verified, open `https://health-library-dashboard.kevin-nunez-dev.workers.dev/` and sign in as an authorized Cloudflare account member. The dashboard defaults to seven days and supports 24-hour, 7-day, and 30-day views. It summarizes page views, selected link clicks, appointment clicks, and article-link clicks, with action and broad-section breakdowns. Zero means no recorded events in the selected period, not necessarily no visitors; only visitors who accept are included, and events may take time to appear. The report does not identify individual articles or visitors, and appointment clicks are not confirmed appointments. The dashboard remains unavailable until Access is configured.
 
 The dataset `health_library_events` is created after the first successful write. Alternatively, use Cloudflare's [Analytics Engine SQL API](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/) with a private account API token having **Account Analytics Read** permission; never put the token in browser code or the repository. In PowerShell, set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` securely in your shell and run:
 
