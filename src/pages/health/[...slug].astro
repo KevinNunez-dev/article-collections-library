@@ -150,7 +150,27 @@ const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'Breadcrum
     ctaHref={clinic.landingUrl}
     variant="primary"
   />
+  <section class="careers-banner" aria-labelledby="careers-heading">
+    <div class="container careers-banner-content">
+      <div>
+        <h2 id="careers-heading">Build your career at RPT Clinic</h2>
+        <p>Explore opportunities to join our patient care team in Troy, Michigan.</p>
+      </div>
+      <a class="button" href={brand.careersUrl}>Explore careers at RPT Clinic <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
 </BaseLayout>
+
+<style>
+  .careers-banner { background: #eaf3ff; padding: 3rem 0; }
+  .careers-banner-content { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+  .careers-banner h2 { margin: 0 0 .5rem; }
+  .careers-banner p { margin: 0; }
+  .careers-banner .button { flex-shrink: 0; }
+  @media (max-width: 768px) {
+    .careers-banner-content { align-items: flex-start; flex-direction: column; gap: 1.25rem; }
+  }
+</style>
 
 <script>
   const prose = document.querySelector<HTMLElement>('[data-article-prose]');

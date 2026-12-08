@@ -20,7 +20,14 @@ const categories = (await getAllCategories()).filter((c) => !c.data?.seo?.noinde
 					</li>
 			</ul>
 		</nav>
+		<a class="careers-mobile" href={brand.careersUrl}>Careers</a>
 		<a class="button button-small" href={brand.appointmentUrl} data-health-event="appointment">Make an appointment</a>
 	</div>
 </header>
 <script src="/health/scripts/header-dropdown.js" defer></script>
+
+<style>
+	.careers-mobile { display: none; color: var(--brand-ink); font-size: .8rem; font-weight: 700; text-decoration: none; }
+	.careers-mobile:hover { color: var(--brand-primary); }
+	@media (max-width: 800px) { .careers-mobile { display: inline-block; } }
+</style>

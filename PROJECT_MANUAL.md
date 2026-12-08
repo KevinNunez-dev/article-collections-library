@@ -262,7 +262,8 @@ It controls:
 - Key takeaways, article body, and FAQs
 - Patient testimonials and comparison table when data exists
 - Related health articles
-- Recovery CTA band immediately above the footer
+- Recovery CTA band followed by the careers banner
+- Careers banner linking to the RPT Clinic careers site
 - The interactive question guide
 
 Reusable article components are in:
@@ -334,6 +335,8 @@ The footer logo comes from the official RPT Clinic URL. Shared appointment links
 ```text
 https://rptclinic.com/contact/
 ```
+
+The shared header, footer, and article-end careers banner link to `https://careers.rptclinic.com/`. Their shared URL is defined in `src/config/brand.ts`; the header link is in the `headerNav` list there.
 
 ## SEO Checklist Before Deployment
 

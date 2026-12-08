@@ -1,5 +1,7 @@
 export type NavItem = { label: string; href: string; path?: string };
 
+const careersUrl = 'https://careers.rptclinic.com/';
+
 export const brand = {
   name: 'RPT Clinic',
   legalName: 'RPT Clinic',
@@ -14,6 +16,7 @@ export const brand = {
   phone: '(248) 250-9387',
   phoneHref: '+12482509387',
   appointmentUrl: 'https://rptclinic.com/contact/',
+  careersUrl,
   primaryColor: '#1E63D6',
   primaryDarkColor: '#1248A3',
   accentColor: '#EAF3FF',
@@ -23,6 +26,7 @@ export const brand = {
   headerNav: [
     { label: 'Health Library', href: 'https://rptclinic.com/health/', path: '/health' },
     { label: 'Locations', href: 'https://rptclinic.com/health/locations/', path: '/locations' },
+    { label: 'Careers', href: careersUrl },
   ] satisfies NavItem[],
   footerNav: [
     { label: 'Health Library', href: '/health' },
