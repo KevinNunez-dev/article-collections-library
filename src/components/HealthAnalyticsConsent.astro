@@ -12,7 +12,7 @@ const section = path === '/health' ? 'library'
 <aside class="analytics-consent" data-analytics-consent data-section={section} data-endpoint={endpoint} aria-label="Health library analytics preferences" hidden>
   <div>
     <h2>Help us improve the health library</h2>
-    <p>With your permission, we count general page and button activity. We don't send your searches or article addresses to our analytics. Your choice is saved on this browser.</p>
+    <p>With your permission, we measure which articles are viewed, reading progress, estimated engagement time, and selected button and link clicks to improve the library. We do not collect searches or form answers. Your choice is saved on this browser.</p>
     <a href="/health/privacy/">Privacy notice</a>
     <p class="consent-error" data-consent-error role="alert" hidden>We couldn't save your choice. Analytics is off for this page; check your browser's storage settings.</p>
   </div>
@@ -23,27 +23,36 @@ const section = path === '/health' ? 'library'
 </aside>
 
 <script>
-  import { healthEvents } from '../lib/healthAnalytics.js';
+  import { healthClickTargets, healthEvents } from '../lib/healthAnalytics.js';
+  import { createEngagementClock, reachedDepths } from '../lib/healthEngagement.js';
 
   const consent = document.querySelector<HTMLElement>('[data-analytics-consent]');
   const preferences = document.querySelector<HTMLButtonElement>('[data-analytics-preferences]');
   const error = consent?.querySelector<HTMLElement>('[data-consent-error]');
-  const storageKey = 'health-library-analytics-choice';
+  const storageKey = 'health-library-analytics-choice-v2';
+  const previousStorageKey = 'health-library-analytics-choice';
+  const article = document.querySelector<HTMLElement>('[data-health-article]')?.dataset.healthArticle || '';
+  const copy = document.querySelector<HTMLElement>('[data-article-copy]');
+  const section = article ? 'article' : consent?.dataset.section === 'article' ? 'other' : consent?.dataset.section;
   let choice: string | null = null;
   let openedFromPreferences = false;
+  let clock: ReturnType<typeof createEngagementClock> | null = null;
+  let visible = document.visibilityState === 'visible';
+  const depths = new Set<number>();
   try {
     choice = localStorage.getItem(storageKey);
+    if (!choice && localStorage.getItem(previousStorageKey) === 'declined') choice = 'declined';
   } catch (err) {
     console.error('Unable to read health analytics preference', err);
     if (error) error.hidden = false;
   }
 
-  const track = (event: string) => {
-    if (choice !== 'accepted' || !healthEvents.includes(event) || !consent?.dataset.endpoint) return;
+  const track = (event: string, detail = '') => {
+    if (choice !== 'accepted' || !healthEvents.includes(event) || !consent?.dataset.endpoint || !section) return;
     fetch(consent.dataset.endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify({ event, section: consent?.dataset.section }),
+      body: JSON.stringify({ event, section, article, detail }),
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
       keepalive: true,
@@ -52,20 +61,45 @@ const section = path === '/health' ? 'library'
     }).catch((err) => console.error('Health analytics request failed', err));
   };
 
+  const tick = () => {
+    if (!clock || choice !== 'accepted') return;
+    const due = clock.tick(Date.now(), visible);
+    for (let i = 0; i < due; i++) track('engaged_15s');
+  };
+  const checkDepth = () => {
+    if (!copy || !article || choice !== 'accepted' || !visible) return;
+    const rect = copy.getBoundingClientRect();
+    for (const depth of reachedDepths(rect.top + window.scrollY, rect.height, window.scrollY + window.innerHeight, depths)) {
+      depths.add(depth);
+      track('scroll_depth', String(depth));
+    }
+  };
+  const startTracking = () => {
+    track('page_view');
+    if (article && copy) {
+      depths.clear();
+      visible = document.visibilityState === 'visible';
+      clock = createEngagementClock(Date.now());
+      checkDepth();
+    }
+  };
+
   if (consent) {
     consent.hidden = choice === 'accepted' || choice === 'declined';
-    if (choice === 'accepted') track('page_view');
+    if (choice === 'accepted') startTracking();
     consent.querySelectorAll<HTMLButtonElement>('[data-consent-choice]').forEach((button) => {
       button.addEventListener('click', () => {
         const newChoice = button.dataset.consentChoice;
         if (newChoice !== 'accepted' && newChoice !== 'declined') return;
         try {
+          if (newChoice === 'declined') localStorage.setItem(previousStorageKey, 'declined');
           localStorage.setItem(storageKey, newChoice);
           const wasAccepted = choice === 'accepted';
           choice = newChoice;
           consent.hidden = true;
           if (error) error.hidden = true;
-          if (choice === 'accepted' && !wasAccepted) track('page_view');
+          if (choice === 'accepted' && !wasAccepted) startTracking();
+          if (choice !== 'accepted') clock = null;
           if (openedFromPreferences) preferences?.focus();
           openedFromPreferences = false;
         } catch (err) {
@@ -83,12 +117,50 @@ const section = path === '/health' ? 'library'
     document.addEventListener('click', (event) => {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest<HTMLElement>('[data-health-event]');
-      if (link?.dataset.healthEvent) track(link.dataset.healthEvent);
+      if (link?.dataset.healthEvent) {
+        const target = link.dataset.healthTarget;
+        const detail = target && Object.hasOwn(healthClickTargets, target) && healthClickTargets[target as keyof typeof healthClickTargets] === link.dataset.healthEvent ? target : '';
+        track(link.dataset.healthEvent, detail);
+      }
     });
+    const activity = () => {
+      if (!clock || !visible) return;
+      tick();
+      clock.activity(Date.now());
+    };
+    for (const event of ['pointerdown', 'keydown', 'touchstart', 'scroll']) {
+      window.addEventListener(event, activity, { passive: true });
+    }
+    window.addEventListener('scroll', checkDepth, { passive: true });
+    window.addEventListener('resize', checkDepth, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      tick();
+      visible = document.visibilityState === 'visible';
+      if (visible) {
+        clock?.activity(Date.now());
+        checkDepth();
+      }
+    });
+    window.setInterval(tick, 1000);
     window.addEventListener('storage', (event) => {
+      if (event.key === previousStorageKey && event.newValue === 'declined') {
+        choice = 'declined';
+        clock = null;
+        consent.hidden = true;
+        try {
+          localStorage.setItem(storageKey, 'declined');
+        } catch (err) {
+          console.error('Unable to synchronize health analytics preference', err);
+          if (error) error.hidden = false;
+        }
+        return;
+      }
       if (event.key === storageKey || event.key === null) {
+        const wasAccepted = choice === 'accepted';
         choice = event.key === null ? null : event.newValue;
         consent.hidden = choice === 'accepted' || choice === 'declined';
+        if (choice === 'accepted' && !wasAccepted) startTracking();
+        if (choice !== 'accepted') clock = null;
       }
     });
   }

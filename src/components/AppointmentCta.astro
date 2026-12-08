@@ -4,4 +4,4 @@ import { brand } from '../config/brand';
 export interface Props { heading?: string }
 const { heading = 'Need help with a health concern?' } = Astro.props;
 ---
-<section class="appointment-cta"><h2>{heading}</h2><p>Talk with a qualified member of our care team about the next step that is right for you.</p><a class="button button-light" href={brand.appointmentUrl} data-health-event="appointment">{clinic.appointmentLabel}</a></section>
+<section class="appointment-cta"><h2>{heading}</h2><p>Talk with a qualified member of our care team about the next step that is right for you.</p><a class="button button-light" href={brand.appointmentUrl} data-health-event="appointment" data-health-target="article_appointment">{clinic.appointmentLabel}</a></section>

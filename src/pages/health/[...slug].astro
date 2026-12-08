@@ -76,7 +76,7 @@ const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'Breadcrum
   />
   <MediaProof />
   
-  <article class="article-page">
+  <article class="article-page" data-health-article={article.id}>
     <div class="container article-wide">
       <Breadcrumbs
         items={[
@@ -156,7 +156,7 @@ const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'Breadcrum
         <h2 id="careers-heading">Build your career at RPT Clinic</h2>
         <p>Explore opportunities to join our patient care team in Troy, Michigan.</p>
       </div>
-      <a class="button" href={brand.careersUrl}>Explore careers at RPT Clinic <span aria-hidden="true">→</span></a>
+      <a class="button" href={brand.careersUrl} data-health-event="careers_open" data-health-target="article_careers">Explore careers at RPT Clinic <span aria-hidden="true">→</span></a>
     </div>
   </section>
 </BaseLayout>

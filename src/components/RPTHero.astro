@@ -32,17 +32,17 @@ const {
       {badge && <p class="eyebrow">{badge}</p>}
       <h1>{title}</h1>
       <p class="lead">{description}</p>
-      <a class="hero-rating" href={googleReviews.profileUrl} target="_blank" rel="noopener noreferrer" data-health-event="google_reviews">
+      <a class="hero-rating" href={googleReviews.profileUrl} target="_blank" rel="noopener noreferrer" data-health-event="google_reviews" data-health-target="hero_reviews">
         <span aria-hidden="true">★★★★★</span>
         <span>Google rating snapshot · {googleReviews.rating}/5 · {googleReviews.count} reviews</span>
       </a>
       <div class="hero-actions">
-        <a href={ctaHref} class="button button-primary" data-health-event="explore_rpt">
+        <a href={ctaHref} class="button button-primary" data-health-event="explore_rpt" data-health-target="hero_explore">
           {ctaText}
           <span aria-hidden="true">→</span>
         </a>
         {learnMoreHref && (
-          <a href={learnMoreHref} class="hero-learn-more" target="_blank" rel="noopener" data-health-event="learn_more">
+          <a href={learnMoreHref} class="hero-learn-more" target="_blank" rel="noopener" data-health-event="learn_more" data-health-target="hero_learn_more">
             {learnMoreText} <span aria-hidden="true">›</span>
           </a>
         )}

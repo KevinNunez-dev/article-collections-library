@@ -1,6 +1,7 @@
 {
   "name": "health-library-analytics",
   "main": "analytics/health-events.js",
+  "build": { "command": "node scripts/generate-health-articles.js" },
   "compatibility_date": "2026-08-26",
   "vars": {
     "ALLOWED_ORIGIN": "https://rptclinic.com"

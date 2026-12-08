@@ -2,6 +2,7 @@ node_modules/
 dist/
 .astro/
 .env
+analytics/health-articles.generated.js
 .DS_Store
 public/images/Leg/*.HEIC
 public/images/Leg/*.MOV

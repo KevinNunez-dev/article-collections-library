@@ -66,3 +66,35 @@ test('accepts a simple cross-origin request and a preflight only from the allowe
   assert.equal(forbidden.headers.get('access-control-allow-origin'), null);
   assert.equal(points.length, 1);
 });
+
+test('records allowlisted article engagement and named click placements', async () => {
+  const { env, points } = setup();
+  for (const [event, detail] of [['page_view', ''], ['scroll_depth', '50'], ['engaged_15s', ''], ['appointment', 'header_appointment']]) {
+    const response = await worker.fetch(request({ event, section: 'article', article: 'sciatica', detail }), env);
+    assert.equal(response.status, 204);
+  }
+  assert.deepEqual(points.map((point) => point.blobs), [
+    ['page_view', 'article', 'sciatica', ''],
+    ['scroll_depth', 'article', 'sciatica', '50'],
+    ['engaged_15s', 'article', 'sciatica', ''],
+    ['appointment', 'article', 'sciatica', 'header_appointment'],
+  ]);
+});
+
+test('rejects unknown articles, free-form data, invalid milestones and mismatched placements', async () => {
+  const { env, points } = setup();
+  for (const body of [
+    { event: 'page_view', section: 'article', article: 'private-personal-data', detail: '' },
+    { event: 'page_view', section: 'library', article: 'sciatica', detail: '' },
+    { event: 'page_view', section: 'article', article: '', detail: '' },
+    { event: 'scroll_depth', section: 'article', article: 'sciatica', detail: '62' },
+    { event: 'appointment', section: 'article', article: 'sciatica', detail: 'hero_explore' },
+    { event: 'appointment', section: 'article', article: 'sciatica', detail: 'private-name' },
+    { event: 'engaged_15s', section: 'library', article: '', detail: '' },
+    { event: 'scroll_depth', section: 'article' },
+    { event: 'page_view', section: 'article', article: 'sciatica', detail: '', search: 'private' },
+  ]) {
+    assert.equal((await worker.fetch(request(body), env)).status, 400);
+  }
+  assert.equal(points.length, 0);
+});

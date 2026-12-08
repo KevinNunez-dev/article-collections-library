@@ -1,6 +1,7 @@
 {
   "name": "health-library-dashboard",
   "main": "analytics/health-dashboard.js",
+  "build": { "command": "node scripts/generate-health-articles.js" },
   "compatibility_date": "2026-08-26",
   "analytics": { "binding": "ANALYTICS_SQL" }
 }

@@ -1,4 +1,5 @@
-import { healthEvents, healthSections } from '../src/lib/healthAnalytics.js';
+import { healthClickTargets, healthEvents, healthSections, scrollDepths } from '../src/lib/healthAnalytics.js';
+import articles from './health-articles.generated.js';
 
 const maxBytes = 512;
 
@@ -45,12 +46,30 @@ export default {
       return new Response('Invalid JSON', { status: 400, headers });
     }
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)
-      || Object.keys(payload).length !== 2
       || !healthEvents.includes(payload.event) || !healthSections.includes(payload.section)) {
       return new Response('Invalid event', { status: 400, headers });
     }
+    const keys = Object.keys(payload);
+    const legacy = keys.length === 2 && keys.includes('event') && keys.includes('section');
+    const expanded = keys.length === 4 && ['event', 'section', 'article', 'detail'].every((key) => keys.includes(key));
+    if (legacy) {
+      if (['scroll_depth', 'engaged_15s', 'careers_open', 'interface_action'].includes(payload.event)) return new Response('Invalid event', { status: 400, headers });
+    } else if (expanded) {
+      const { event, section, article, detail } = payload;
+      const validArticle = typeof article === 'string'
+        && (section === 'article' ? Object.hasOwn(articles, article) : article === '');
+      const validDetail = typeof detail === 'string' && (
+        event === 'scroll_depth' ? section === 'article' && scrollDepths.includes(detail)
+          : event === 'engaged_15s' ? section === 'article' && detail === ''
+            : event === 'page_view' ? detail === ''
+              : detail === '' || (Object.hasOwn(healthClickTargets, detail) && healthClickTargets[detail] === event)
+      );
+      if (!validArticle || !validDetail) return new Response('Invalid event', { status: 400, headers });
+    } else {
+      return new Response('Invalid event', { status: 400, headers });
+    }
     env.HEALTH_ANALYTICS.writeDataPoint({
-      blobs: [payload.event, payload.section],
+      blobs: legacy ? [payload.event, payload.section] : [payload.event, payload.section, payload.article, payload.detail],
       indexes: ['health-library'],
     });
     return new Response(null, { status: 204, headers });
