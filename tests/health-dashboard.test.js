@@ -40,16 +40,12 @@ test('renders authenticated reports safely and restricts reporting periods', asy
   assert.match(html, /Library homepage<\/span><strong>12<\/strong>/);
   assert.doesNotMatch(html, /<script>/);
   assert.match(html, /50%/);
-  assert.match(html, /25%/);
   assert.match(html, /30 sec/);
   assert.match(html, /Header: make an appointment/);
   assert.match(html, /2026-12-01/);
-  assert.match(html, /09:00–09:59/);
-  assert.match(html, /Body-area article heat map/);
-  assert.match(html, /id="heat-back"[^>]*aria-label="Back and spine: 8 article views/);
-  assert.match(html, /id="heat-legs"[^>]*aria-label="Legs: 8 article views/);
-  assert.match(html, /id="body-back"[\s\S]*?article=sciatica/);
-  assert.match(html, /searches are not collected/);
+  assert.match(html, /Top articles/);
+  assert.match(html, /href="\?view=body&amp;days=7"/);
+  assert.doesNotMatch(html, /Body-area article heat map/);
   assert.ok(Date.parse(queries[0].params.start) > Date.now() - 8 * 86400000);
   assert.ok(Date.parse(queries[0].params.start) <= Date.now() - 7 * 86400000);
   assert.match(queries[0].query, /COUNT\(\*\) AS events/);
@@ -58,12 +54,16 @@ test('renders authenticated reports safely and restricts reporting periods', asy
 
 test('limits each body-area list to the five most viewed articles', async () => {
   const ids = ['sciatica', 'back-pain', 'lower-back-pain', 'neck-pain', 'shoulder-pain', 'upper-back-pain', 'left-side-back-pain', 'right-side-back-pain'];
-  const response = await dashboard.fetch(new Request('https://dashboard.example/'), {
+  const response = await dashboard.fetch(new Request('https://dashboard.example/?view=body'), {
     ANALYTICS_SQL: { query: (input) => input.query.includes('formatDateTime')
       ? { data: [] }
       : { data: ids.map((article, index) => ({ event: 'page_view', section: 'article', article, detail: '', events: ids.length - index })) } },
   }, { access: {} });
   const html = await response.text();
+  assert.match(html, /Body-area article heat map/);
+  assert.match(html, /id="heat-back"[^>]*aria-label="Back and spine: 27 article views/);
+  assert.match(html, /id="heat-legs"[^>]*aria-label="Legs: 8 article views/);
+  assert.match(html, /searches are not collected/);
   const backList = html.match(/<section id="body-back">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(backList);
   assert.equal((backList.match(/<li>/g) || []).length, 5);
@@ -79,7 +79,7 @@ test('shows an honest empty state and respects the selected period', async () =>
   const html = await response.text();
   assert.match(html, /No events recorded in this period/);
   assert.match(html, /Page views<\/p><strong>0<\/strong>/);
-  assert.match(html, /href="\?days=30" aria-current="page"/);
+  assert.match(html, /href="\?view=overview&amp;days=30" aria-current="page"/);
   assert.ok(Date.parse(queries[0].params.start) <= Date.now() - 30 * 86400000);
   assert.ok(Date.parse(queries[0].params.start) > Date.now() - 31 * 86400000);
 });
@@ -93,9 +93,9 @@ test('does not present malformed query results as zero activity', async () => {
   }
 });
 
-test('filters article click placement and daily views without interpolating the article into SQL', async () => {
+test('preserves the article filter across reports and applies it to clicks and daily views', async () => {
   const queries = [];
-  const response = await dashboard.fetch(new Request('https://dashboard.example/?days=30&article=sciatica'), {
+  const env = {
     ANALYTICS_SQL: { query: (input) => {
       queries.push(input);
       if (input.query.includes('formatDateTime')) return { data: [{ day: '2026-12-01', hour: '09', events: 2 }] };
@@ -105,13 +105,52 @@ test('filters article click placement and daily views without interpolating the 
         { event: 'google_reviews', section: 'article', article: 'back-pain', detail: 'hero_reviews', events: 5 },
       ] };
     } },
-  }, { access: {} });
+  };
+  const response = await dashboard.fetch(new Request('https://dashboard.example/?view=clicks&days=30&article=sciatica'), env, { access: {} });
   const html = await response.text();
   assert.equal(response.status, 200);
   assert.match(html, /Clicks on this article/);
   assert.match(html, /Question guide: appointment CTA/);
-  assert.match(html, /Article views by day/);
+  assert.doesNotMatch(html, /Article hero: Google rating/);
+  assert.match(html, /href="\?view=activity&amp;days=30&amp;article=sciatica"/);
+  assert.match(html, /href="\?view=clicks&amp;days=30">Clear filter/);
   assert.match(queries[1].query, /blob3 = \$article/);
   assert.equal(queries[1].params.article, 'sciatica');
+  const activity = await dashboard.fetch(new Request('https://dashboard.example/?view=activity&days=30&article=sciatica'), env, { access: {} });
+  const activityHtml = await activity.text();
+  assert.match(activityHtml, /Article views by day/);
+  assert.match(activityHtml, /09:00–09:59/);
+  assert.doesNotMatch(activityHtml, /back-pain/);
+  const engagement = await dashboard.fetch(new Request('https://dashboard.example/?view=engagement&days=30&article=sciatica'), env, { access: {} });
+  assert.match(await engagement.text(), /<th>25%<\/th>[\s\S]*<th>75%<\/th><th>End<\/th>/);
   assert.equal((await dashboard.fetch(new Request('https://dashboard.example/?article=unknown'), {}, { access: {} })).status, 400);
+});
+
+test('each report renders its own section and keeps the selected reporting period', async () => {
+  const env = { ANALYTICS_SQL: { query: () => ({ data: [] }) } };
+  for (const [view, heading] of [
+    ['overview', 'Top articles'],
+    ['articles', 'Article performance'],
+    ['engagement', 'Reading progress and engagement'],
+    ['clicks', 'Clicks by placement'],
+    ['body', 'Body-area article heat map'],
+    ['activity', 'Event details'],
+  ]) {
+    const response = await dashboard.fetch(new Request(`https://dashboard.example/?view=${view}&days=30`), env, { access: {} });
+    const html = await response.text();
+    assert.match(html, new RegExp(heading));
+    assert.ok(html.includes(`href="?view=${view}&amp;days=30" aria-current="page"`));
+    if (view !== 'body') assert.doesNotMatch(html, /Body-area article heat map/);
+  }
+});
+
+test('opens legacy article bookmarks in the filtered articles report', async () => {
+  const env = { ANALYTICS_SQL: { query: () => ({ data: [] }) } };
+  const response = await dashboard.fetch(new Request('https://dashboard.example/?days=30&article=sciatica'), env, { access: {} });
+  const html = await response.text();
+  assert.match(html, /<h1>Articles<\/h1>/);
+  assert.match(html, /Article: <strong>Sciatica Pain/);
+  assert.match(html, /href="\?view=engagement&amp;days=30&amp;article=sciatica"/);
+  assert.match(html, /href="\?view=articles&amp;days=7&amp;article=sciatica"/);
+  assert.match(html, /href="\?view=body&amp;days=30"/);
 });
