@@ -1,5 +1,6 @@
 ---
 import "../style/base.css";
+import HiringBanner from "../../components/HiringBanner.astro";
 interface Props {
   title: string;
   desc: string;
@@ -44,6 +45,7 @@ const { title, desc } = Astro.props;
 
   </head>
   <body class="relative font-display bg-slate-50 text-brand-text">
+    <HiringBanner />
     <slot />
 
     <!-- Google Tag Manager (noscript) -->

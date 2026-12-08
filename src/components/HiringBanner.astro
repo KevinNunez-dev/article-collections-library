@@ -1,0 +1,23 @@
+---
+import { brand } from '../config/brand';
+---
+
+<a class="hiring-banner" href={brand.careersUrl}>
+  We're hiring! Join the RPT Clinic team <span aria-hidden="true">&rarr;</span>
+</a>
+
+<style>
+  .hiring-banner {
+    display: block;
+    background: #0a1c2e;
+    color: #fff;
+    padding: .45rem 1rem;
+    text-align: center;
+    font-size: .8rem;
+    font-weight: 700;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  .hiring-banner:hover { background: #14324e; color: #fff; text-decoration: underline; }
+  .hiring-banner:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+</style>

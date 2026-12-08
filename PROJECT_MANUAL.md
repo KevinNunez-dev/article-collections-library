@@ -337,6 +337,7 @@ https://rptclinic.com/contact/
 ```
 
 The shared header, footer, and article-end careers banner link to `https://careers.rptclinic.com/`. Their shared URL is defined in `src/config/brand.ts`; the header link is in the `headerNav` list there.
+The shared hiring banner appears above the navigation on library and clinic landing pages; its content and styling are in `src/components/HiringBanner.astro`.
 
 ## SEO Checklist Before Deployment
 

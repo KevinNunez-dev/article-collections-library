@@ -1,10 +1,12 @@
 ---
 import { brand } from '../config/brand';
 import { getAllCategories } from '../lib/content';
+import HiringBanner from './HiringBanner.astro';
 const pathname = Astro.url.pathname;
 const categories = (await getAllCategories()).filter((c) => !c.data?.seo?.noindex).sort((a, b) => (a.data.order || 999) - (b.data.order || 999));
 ---
 <header class="site-header">
+	<HiringBanner />
 	<div class="container header-row">
 		<a class="brand" href="https://rptclinic.com/health/" aria-label="Home"><img src={brand.logoUrl} alt={brand.logoAlt} width="80" height="80" /></a>
 		<link rel="stylesheet" href="/health/styles/header.css" />
