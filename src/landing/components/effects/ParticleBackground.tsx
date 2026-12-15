@@ -24,9 +24,12 @@ export default function ParticleBackground({
     let renderer: any;
     let particles: any;
     let animationFrameId: number;
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
 
     // Dynamically import Three.js
     import('three').then((module) => {
+      if (disposed || !containerRef.current) return;
       THREE = module;
 
       // Scene setup
@@ -137,14 +140,15 @@ export default function ParticleBackground({
       window.addEventListener('resize', handleResize);
 
       // Cleanup function
-      return () => {
+      const container = containerRef.current;
+      cleanup = () => {
         window.removeEventListener('mousemove', handleMouseMove);
         window.removeEventListener('resize', handleResize);
         if (animationFrameId) {
           cancelAnimationFrame(animationFrameId);
         }
-        if (containerRef.current && renderer && renderer.domElement) {
-          containerRef.current.removeChild(renderer.domElement);
+        if (renderer && renderer.domElement && container?.contains(renderer.domElement)) {
+          container.removeChild(renderer.domElement);
         }
         if (geometry) geometry.dispose();
         if (material) material.dispose();
@@ -156,9 +160,8 @@ export default function ParticleBackground({
 
     // Cleanup on unmount
     return () => {
-      if (animationFrameId) {
-        cancelAnimationFrame(animationFrameId);
-      }
+      disposed = true;
+      cleanup?.();
     };
   }, [particleCount, particleColor, particleSize, animationSpeed]);
 

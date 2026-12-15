@@ -6,6 +6,7 @@ interface Props {
   overview: string;
   backgroundclass: string;
   images?: string[];
+  cityLanding?: boolean;
 }
 
 const props = Astro.props;
@@ -20,7 +21,7 @@ const carouselImages = props.images || [
 ];
 ---
 
-<div class={`${props.backgroundclass} relative overflow-hidden`}>
+<div class={`${props.backgroundclass} relative overflow-hidden`} data-city-landing={props.cityLanding ? 'true' : undefined}>
   <!-- Dynamic headline script -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -45,7 +46,7 @@ const carouselImages = props.images || [
         'achilles': 'Easiest & Most Comfortable Way To Resolve Your Achilles Tendonitis Pain'
       };
 
-      if (utmContent && headlines[utmContent] && headlineElement2) {
+      if (utmContent && headlines[utmContent] && headlineElement2 && !document.querySelector('[data-city-landing]')) {
         headlineElement2.textContent = headlines[utmContent];
       }
     });
@@ -207,7 +208,11 @@ const carouselImages = props.images || [
 
       
         <!-- Benefits list -->
-        <ul class="mb-6 max-w-full">
+        {props.cityLanding ? <ul class="mb-6 max-w-full">
+          <li><span>Assessment-led care tailored to your needs and goals</span></li>
+          <li><span>Therapist-guided use of the RX2600 Therapeutic Robot when appropriate</span></li>
+          <li><span>Care at RPT Clinic in Troy, Michigan</span></li>
+        </ul> : <ul class="mb-6 max-w-full">
           <li>
             <img src="/health/landing-assets/img/blue-checkmark.svg" alt="checkmark" style="width:20px; height:20px;"> 
             <span>Non-Invasive and Pain-Free</span>
@@ -224,7 +229,7 @@ const carouselImages = props.images || [
             <img src="/health/landing-assets/img/blue-checkmark.svg" alt="checkmark" style="width:20px; height:20px;"> 
             <span class="font-bold break-words">Especially Effective for Sciatica, Knee Pain, Back Pain, Shoulder Pain, Carpal Tunnel, Foot Pain, Hip Pain, Plantar Fasciitis, Piriformis, Herniated Disc, Bulging Disc</span>
           </li>
-        </ul>
+        </ul>}
 
         <!-- Subheading -->
         {props.subMain && (

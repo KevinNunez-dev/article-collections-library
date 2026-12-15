@@ -12,6 +12,16 @@ test('fails closed without Cloudflare Access, without querying', async () => {
   assert.equal(response.headers.get('cache-control'), 'no-store');
 });
 
+test('serves the particle script only through Access without querying analytics', async () => {
+  const request = new Request('https://dashboard.example/dashboard-particles.js');
+  const env = { ANALYTICS_SQL: { query: () => { throw new Error('Unexpected analytics query'); } } };
+  assert.equal((await dashboard.fetch(request, env, {})).status, 403);
+  const response = await dashboard.fetch(request, env, { access: {} });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /text\/javascript/);
+  assert.match(await response.text(), /prefers-reduced-motion/);
+});
+
 test('renders authenticated reports safely and restricts reporting periods', async () => {
   const queries = [];
   const response = await dashboard.fetch(new Request('https://dashboard.example/?days=999'), {
@@ -39,6 +49,8 @@ test('renders authenticated reports safely and restricts reporting periods', asy
   assert.match(html, /Article link clicks<\/p><strong>5<\/strong>/);
   assert.match(html, /Library homepage<\/span><strong>12<\/strong>/);
   assert.doesNotMatch(html, /<script>/);
+  assert.match(html, /<script defer src="\/dashboard-particles\.js"><\/script>/);
+  assert.match(response.headers.get('content-security-policy'), /script-src 'self'/);
   assert.match(html, /50%/);
   assert.match(html, /30 sec/);
   assert.match(html, /Header: make an appointment/);
@@ -69,6 +81,19 @@ test('limits each body-area list to the five most viewed articles', async () => 
   assert.equal((backList.match(/<li>/g) || []).length, 5);
   assert.match(backList, /article=sciatica/);
   assert.doesNotMatch(backList, /article=right-side-back-pain/);
+});
+
+test('classifies gluteal pain and migraines while leaving general muscle pain unclassified', async () => {
+  const views = { 'glute-pain': 17, migraines: 2, 'muscle-strain': 12 };
+  const response = await dashboard.fetch(new Request('https://dashboard.example/?view=body'), {
+    ANALYTICS_SQL: { query: (input) => input.query.includes('formatDateTime')
+      ? { data: [] }
+      : { data: Object.entries(views).map(([article, events]) => ({ event: 'page_view', section: 'article', article, detail: '', events })) } },
+  }, { access: {} });
+  const html = await response.text();
+  assert.match(html, /id="heat-hips"[^>]*aria-label="Hips and pelvis: 17 article views/);
+  assert.match(html, /id="heat-head"[^>]*aria-label="Head and jaw: 2 article views/);
+  assert.match(html, /12 article views could not be assigned to a body area/);
 });
 
 test('shows an honest empty state and respects the selected period', async () => {

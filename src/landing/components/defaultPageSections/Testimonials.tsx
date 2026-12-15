@@ -13,6 +13,7 @@ export interface TestimonialsProps {
   videoTestimonials: VideoTestimonial[];
   textTestimonials: TextTestimonial[];
   gmburl: string;
+  cityLanding?: boolean;
 }
 
 type VideoTestimonial = {
@@ -71,9 +72,12 @@ export default function Testimonials(props: TestimonialsProps) {
 
   return (
     <section id="testimonials" className="bg-brand-secondary py-16">
-      <h1 className="section-headline text-2xl mb-10 text-center">
-        {props.headline}
-      </h1>
+      {props.cityLanding ? (
+        <h2 className="section-headline text-2xl mb-4 text-center">{props.headline}</h2>
+      ) : (
+        <h1 className="section-headline text-2xl mb-10 text-center">{props.headline}</h1>
+      )}
+      {props.cityLanding && <p className="text-center mb-8">Individual experiences vary.</p>}
 
       {/* VIDEO GRID WITH LOAD MORE */}
       {props.videoTestimonials.length > 0 && (

@@ -1,0 +1,17 @@
+export const serviceAreas = [
+  { slug: 'troy', name: 'Troy' },
+  { slug: 'birmingham', name: 'Birmingham' },
+  { slug: 'bloomfield-hills', name: 'Bloomfield Hills' },
+  { slug: 'bloomfield-township', name: 'Bloomfield Township' },
+  { slug: 'rochester', name: 'Rochester' },
+  { slug: 'rochester-hills', name: 'Rochester Hills' },
+  { slug: 'royal-oak', name: 'Royal Oak' },
+  { slug: 'clawson', name: 'Clawson' },
+  { slug: 'beverly-hills', name: 'Beverly Hills' },
+  { slug: 'franklin', name: 'Franklin' },
+  { slug: 'west-bloomfield-township', name: 'West Bloomfield Township' },
+  { slug: 'auburn-hills', name: 'Auburn Hills' },
+  { slug: 'lake-orion', name: 'Lake Orion' },
+  { slug: 'oakland-township', name: 'Oakland Township' },
+  { slug: 'clarkston', name: 'Clarkston' },
+] as const;

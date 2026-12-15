@@ -9,6 +9,7 @@ export interface SpecialistProps {
   headline: string;
   largescreenslides: number;
   specialists: Specialist[];
+  cityLanding?: boolean;
 }
 
 type Specialist = {
@@ -27,7 +28,7 @@ export default function OurSpecialists(props: SpecialistProps) {
     // large_screen_number_of_slides = props.numberofslideslarge,
 
     <div id="therapists" className="bg-brand-secondary py-10">
-      <h1 className="section-headline mb-8">{props.headline}</h1>
+      {props.cityLanding ? <h2 className="section-headline mb-8">{props.headline}</h2> : <h1 className="section-headline mb-8">{props.headline}</h1>}
 
       <div className="specialist-swiper md:container">
         <Swiper

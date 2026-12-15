@@ -3,6 +3,7 @@ dist/
 .astro/
 .env
 analytics/health-articles.generated.js
+analytics/dashboard-client.generated.js
 .DS_Store
 public/images/Leg/*.HEIC
 public/images/Leg/*.MOV

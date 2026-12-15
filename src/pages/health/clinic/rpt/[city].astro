@@ -1,0 +1,52 @@
+---
+import ClinicPage from '../[slug].astro';
+import { getClinicData } from '../../../../landing/lib/clinicData';
+import { serviceAreas } from '../../../../landing/lib/serviceAreas';
+
+export function getStaticPaths() {
+  return serviceAreas.map((city) => ({
+    params: { city: city.slug },
+    props: { city, data: getClinicData('rpt') },
+  }));
+}
+
+const { city, data } = Astro.props;
+const canonical = new URL(`/health/clinic/rpt/${city.slug}/`, Astro.site).href;
+const title = `Robotic-Assisted Therapy for ${city.name}, MI | RPT Clinic`;
+const desc = `Explore DPT-led, robotic-assisted therapy at RPT Clinic in Troy, Michigan, for people in ${city.name} and nearby communities.`;
+const troyLocations = data.location.locations.filter((location: { name: string }) => location.name === 'Troy');
+if (troyLocations.length !== 1) throw new Error('Expected exactly one Troy clinic location');
+const cityData = {
+  ...data,
+  seo: { title, desc },
+  contactinfo: { ...data.contactinfo, ctaurl: '#contact' },
+  masthead: { ...data.masthead, headline: `Robotic-Assisted Therapy for ${city.name}, Michigan` },
+  treatpain: { ...data.treatpain, headlineMain: `Explore Robotic Precision Therapy from ${city.name}`, headline: 'A therapist-led approach at our Troy clinic', subMain: '' },
+  location: { ...data.location, locations: troyLocations },
+  testimonials: {
+    ...data.testimonials,
+    headline: 'Patient Experiences at RPT Clinic in Troy',
+    videoTestimonials: data.testimonials.videoTestimonials.filter((item: { location: string }) => item.location === 'Troy'),
+    textTestimonials: data.testimonials.textTestimonials.filter((item: { location: string; testimonial: string }) => item.location === 'Troy' && !item.testimonial.includes('- Todd')),
+  },
+  specialists: {
+    ...data.specialists,
+    headline: 'Meet the RPT Clinic Team in Troy',
+    specialists: data.specialists.specialists
+      .filter((member: { name: string }) => ['Dr. Lauren Michon', 'Dr. Becca Wilner', 'Ben Blankenship'].includes(member.name))
+      .map((member: { name: string }) => ({ ...member, desc: 'A member of the RPT Clinic care team in Troy.' })),
+  },
+  faqs: {
+    ...data.faqs,
+    faqs: [
+      { question: `WHERE IS THE CLINIC FOR ${city.name.toUpperCase()} RESIDENTS?`, answer: 'RPT Clinic is located at 3250 W Big Beaver Road, Suite 426, Troy, MI 48084. Please contact the clinic for directions or appointment details.' },
+      { question: 'WHAT IS ROBOTIC PRECISION THERAPY?', answer: 'Robotic Precision Therapy uses the RX2600 Therapeutic Robot as part of a therapist-led approach. After assessment, the team may use it to address appropriate muscular contributors to discomfort or limited movement.' },
+      { question: 'WHAT HAPPENS AT THE FIRST VISIT?', answer: 'The care team discusses your concerns and assesses your needs. Ask the clinic what to bring and whether this approach is appropriate for you.' },
+      { question: 'HOW MANY VISITS WILL I NEED?', answer: 'The number of visits varies by person and their needs. Discuss your goals and plan with the care team after assessment.' },
+      { question: 'WHAT ARE THE COST AND PAYMENT OPTIONS?', answer: 'Contact RPT Clinic for current pricing, payment options, and any insurance-related questions before scheduling.' },
+    ],
+  },
+  contactform: { ...data.contactform, headline: 'Contact RPT Clinic in Troy' },
+};
+---
+<ClinicPage {...cityData} cityLanding={city.name} canonical={canonical} />

@@ -1,10 +1,11 @@
 import articles, { bodyAreas } from './health-articles.generated.js';
+import dashboardClient from './dashboard-client.generated.js';
 
 const headers = {
   'Content-Type': 'text/html; charset=utf-8',
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
-  'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   'Referrer-Policy': 'no-referrer',
 };
 
@@ -138,6 +139,9 @@ export default {
     if (!ctx.access) return new Response('Access required', { status: 403, headers });
     if (request.method !== 'GET') return new Response('Method not allowed', { status: 405, headers });
     const url = new URL(request.url);
+    if (url.pathname === '/dashboard-particles.js') {
+      return new Response(dashboardClient, { headers: { ...headers, 'Content-Type': 'text/javascript; charset=utf-8' } });
+    }
     if (url.pathname !== '/') return new Response('Not found', { status: 404, headers });
     const days = ['1', '7', '30'].includes(url.searchParams.get('days')) ? url.searchParams.get('days') : '7';
     const requestedArticle = url.searchParams.get('article');
@@ -270,7 +274,24 @@ export default {
       .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.78rem}th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid #edf0f5}th{color:#718096;font-size:.7rem;font-weight:650;white-space:nowrap}td:not(:first-child),th:not(:first-child){text-align:right;white-space:nowrap}td:first-child{min-width:10rem}td a{text-decoration:none}td a:hover{text-decoration:underline}.footnote{font-size:.72rem;margin:1.2rem 0 0}
       .body-map{display:flex;align-items:center;gap:2rem;flex-wrap:wrap}.body-figure{width:min(220px,100%);flex:none}.body-figure svg{width:100%;height:auto}.body-figure svg a{cursor:pointer}.body-figure svg a g{stroke:#fff;stroke-width:2}.body-figure svg a:hover g,.body-figure svg a:focus g{stroke:#17345c;stroke-width:3}.body-map-help{flex:1;min-width:min(100%,240px)}.heat-info{display:none}.body-map:has(svg a:hover) .heat-default,.body-map:has(svg a:focus) .heat-default{display:none}.heat-legend{display:flex;align-items:center;gap:.4rem;font-size:.7rem!important}.heat-legend i{width:4rem;height:.5rem;background:linear-gradient(90deg,#a8d7f0,#bc3034);border-radius:1rem}.body-area-lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:.75rem}.body-area-lists section{background:#f4f7fb;border-radius:.5rem;padding:.8rem}.body-area-lists h3{margin:0;font-size:.9rem}.body-area-lists h3 span,.body-area-lists li span{color:#60728a;font-size:.78rem}.body-area-lists ol,.heat-info ol{padding-left:1.3rem}
       @media(max-width:1050px){.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-grid .wide{grid-column:span 2}}@media(max-width:760px){.shell{display:block}.sidebar{padding:.8rem 1rem;border-right:0;border-bottom:1px solid #e0e6ef}.sidebar-inner{position:static}.brand-name span,.nav-label{display:none}.report-nav{display:flex;overflow-x:auto;gap:.2rem;margin-top:.6rem}.report-nav a{white-space:nowrap;padding:.5rem .65rem}.nav-marker{display:none}main{padding:1rem}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card:nth-child(3){border-left:0}.card:nth-child(n+3){border-top:1px solid #edf0f5}.overview-grid,.report-grid{grid-template-columns:1fr}.overview-grid .wide{grid-column:auto}.top-actions{width:100%;justify-content:space-between}}
-    </style></head><body><div class="shell"><aside class="sidebar"><div class="sidebar-inner"><div class="brand-name">RPT Clinic <span>Health library analytics</span></div><p class="nav-label">Reports</p><nav class="report-nav" aria-label="Analytics reports">${navigation}</nav></div></aside><main>
+      body{background:#07192d;background-image:radial-gradient(ellipse at 82% 10%,#0a4050 0,transparent 50%),linear-gradient(135deg,#0b2548,#071929 75%);background-attachment:fixed;color:#edf7ff;font-size:14px}
+      #dashboard-particles{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.38;overflow:hidden}
+      .shell{position:relative;z-index:1;grid-template-columns:230px minmax(0,1fr)}
+      a{color:#8ed8ff}a:focus-visible{outline-color:#a6e4ff}p,small{color:#b4cadb}
+      h1{font-size:clamp(1.8rem,2.4vw,2.4rem);font-weight:750;letter-spacing:-.035em}h2{font-size:1.02rem;letter-spacing:-.01em}
+      .sidebar{background:rgba(4,17,33,.88);border-color:rgba(154,214,242,.16);padding:2rem 1.15rem;backdrop-filter:blur(16px)}
+      .brand-name{color:#fff;font-size:1.15rem;letter-spacing:-.025em}.brand-name:before{content:'';display:inline-block;width:.65rem;height:.65rem;margin-right:.55rem;background:#49c7ef;box-shadow:0 0 16px #2fb9ef;transform:rotate(45deg)}.brand-name span{color:#9cb7ca;letter-spacing:.04em;margin-top:.2rem}
+      .nav-label{color:#8eaabe;margin-top:2.6rem}.report-nav{gap:.35rem}.report-nav a{color:#bdd1e0;border:1px solid transparent;padding:.75rem .8rem}.report-nav a:hover,.report-nav a[aria-current]{background:rgba(52,151,204,.18);border-color:rgba(94,198,242,.26);color:#fff}.nav-marker{background:#789aae}.report-nav a[aria-current] .nav-marker{background:#54d1ff;box-shadow:0 0 10px #54d1ff}
+      main{padding:2rem clamp(1rem,3vw,3rem) 3rem}.top{margin-bottom:1.5rem}.top p{color:#b4cadb}.period-nav{background:rgba(9,30,51,.88);border-color:rgba(148,205,232,.23);border-radius:.7rem}.period-nav a{color:#c0d3e2}.period-nav a:hover{color:#fff}.period-nav a[aria-current]{background:#267fab;color:#fff}.refresh,.panel-heading a{color:#9edfff}
+      .notice,.filter{color:#eaf7ff;background:rgba(26,79,103,.77);border-color:rgba(144,221,246,.34);border-radius:.7rem;padding:.8rem 1rem}.notice p{color:#e3f3fb}.filter{background:rgba(24,62,85,.84)}
+      .cards{gap:1rem;background:none;border:0;border-radius:0;margin-bottom:1rem}.card,.panel{background:linear-gradient(135deg,rgba(49,104,129,.72),rgba(17,54,76,.82));border:1px solid rgba(163,226,247,.32);box-shadow:0 12px 35px rgba(0,8,20,.2),inset 0 1px rgba(220,247,255,.12);backdrop-filter:blur(10px);border-radius:.85rem}
+      .card{padding:1.2rem 1.25rem}.card+.card,.card:nth-child(3),.card:nth-child(n+3){border:1px solid rgba(163,226,247,.32)}.card p{color:#d5ecf7;font-weight:600}.card strong{color:#fff;font-size:2rem;letter-spacing:-.04em;margin:.2rem 0}.card small{color:#c1dce9}
+      .overview-grid,.report-grid{gap:1rem}.panel{padding:1.25rem}.panel p{color:#d2e7f2}.panel-heading{margin-bottom:1rem}.empty{color:#d2e7f2}.bar-label{color:#dbeefa}.bar-track{height:.35rem;background:#254159}.bar-fill{background:linear-gradient(90deg,#1883ba,#5fd7ec)}
+      th,td{border-color:rgba(169,211,230,.14)}th{color:#c9e2ee}td{color:#edf7ff}td a{color:#a6dfff}.footnote{color:#aec6d6}
+      .body-figure svg a g{stroke:#bed5e1}.body-figure svg a:hover g,.body-figure svg a:focus g{stroke:#fff}.body-area-lists section{background:rgba(34,83,105,.72);border:1px solid rgba(172,226,246,.23)}.body-area-lists h3 span,.body-area-lists li span{color:#d5ecf7}
+      @media(max-width:760px){.sidebar{padding:1rem;border-right:0;border-bottom:1px solid rgba(154,214,242,.16)}main{padding:1.2rem 1rem 2rem}.cards{gap:.75rem}.card{padding:1rem}.card strong{font-size:1.7rem}.report-nav a{padding:.5rem .65rem}}
+      @media(prefers-reduced-motion:reduce){#dashboard-particles{display:none}}
+    </style><script defer src="/dashboard-particles.js"></script></head><body><div id="dashboard-particles" aria-hidden="true"></div><div class="shell"><aside class="sidebar"><div class="sidebar-inner"><div class="brand-name">RPT Clinic <span>Health library analytics</span></div><p class="nav-label">Reports</p><nav class="report-nav" aria-label="Analytics reports">${navigation}</nav></div></aside><main>
       <div class="top"><div><h1>${escapeHtml(reportViews[view])}</h1><p>Health library · past ${period}</p></div><div class="top-actions"><nav class="period-nav" aria-label="Reporting period">${periodLinks}</nav><a class="refresh" href="${reportLink(view, selectedArticle)}">Refresh</a></div></div>
       <div class="notice"><p>${result.data.length ? 'Activity after opting out of library analytics is not collected.' : 'No events recorded in this period. Activity after opting out is not collected; new data may take time to appear.'} Counts may be sampled. They are not unique visitors or completed appointments.</p></div>
       ${filterNotice}${reports[view]}
