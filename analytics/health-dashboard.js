@@ -5,9 +5,11 @@ const headers = {
   'Content-Type': 'text/html; charset=utf-8',
   'Cache-Control': 'no-store',
   'X-Content-Type-Options': 'nosniff',
-  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   'Referrer-Policy': 'no-referrer',
 };
+
+const favicon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#07192d"/><path d="M32 6 58 32 32 58 6 32Z" fill="#49c7ef"/><path d="M19 36h5v7h-5zm10-9h5v16h-5zm10-7h5v23h-5z" fill="#07192d"/></svg>';
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -142,6 +144,9 @@ export default {
     if (url.pathname === '/dashboard-particles.js') {
       return new Response(dashboardClient, { headers: { ...headers, 'Content-Type': 'text/javascript; charset=utf-8' } });
     }
+    if (url.pathname === '/favicon.svg') {
+      return new Response(favicon, { headers: { ...headers, 'Content-Type': 'image/svg+xml; charset=utf-8' } });
+    }
     if (url.pathname !== '/') return new Response('Not found', { status: 404, headers });
     const days = ['1', '7', '30'].includes(url.searchParams.get('days')) ? url.searchParams.get('days') : '7';
     const requestedArticle = url.searchParams.get('article');
@@ -265,7 +270,7 @@ export default {
       activity: `<div class="report-grid"><section class="panel"><h2>${selectedArticle ? 'Article views by day' : 'Page views by day'}</h2><p>Detroit time; the first and last day may be partial.</p>${dailyTable(dailyEntries)}</section><section class="panel"><h2>${selectedArticle ? 'Article views by hour' : 'Page views by hour'}</h2><p>Combined across the selected period, in Detroit time.</p>${hourlyRows ? `<div class="table-wrap"><table><thead><tr><th>Local hour</th><th>Views</th></tr></thead><tbody>${hourlyRows}</tbody></table></div>` : '<p class="empty">No views recorded in this period.</p>'}</section></div>
         <section class="panel detail"><h2>Event details</h2><p>Section and article indicate where an event happened, not its destination. Earlier events have no article or placement.</p>${rows ? `<div class="table-wrap"><table><thead><tr><th>Event</th><th>Section</th><th>Article</th><th>Placement</th><th>Count</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="empty">No events recorded in this period.</p>'}</section>`,
     };
-    return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(reportViews[view])} | Health library analytics</title><style>
+    return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(reportViews[view])} | Health library analytics</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><style>
       *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#17345c;font:14px/1.5 system-ui,sans-serif}a{color:#1555a5}a:focus-visible{outline:3px solid #2672ce;outline-offset:3px}h1,h2,h3,p{margin-top:0}h1{font-size:1.65rem;line-height:1.2;margin-bottom:.25rem}h2{font-size:1rem;margin-bottom:.2rem}p{color:#60728a}small{color:#718096}
       .shell{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:100vh}.sidebar{background:#fff;border-right:1px solid #e0e6ef;padding:1.5rem 1rem}.sidebar-inner{position:sticky;top:1.5rem}.brand-name{font-size:1rem;font-weight:750;color:#17345c}.brand-name span{display:block;color:#718096;font-size:.72rem;font-weight:500}.nav-label{margin:2rem .7rem .6rem;color:#8794a5;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;font-weight:750}.report-nav{display:grid;gap:.2rem}.report-nav a{display:flex;align-items:center;gap:.65rem;color:#53657d;text-decoration:none;border-radius:.5rem;padding:.65rem .75rem;font-weight:600}.report-nav a:hover,.report-nav a[aria-current]{background:#eaf2ff;color:#1555a5}.nav-marker{width:.45rem;height:.45rem;border-radius:50%;background:#a9bbd1}.report-nav a[aria-current] .nav-marker{background:#2672ce}
       main{min-width:0;padding:1.6rem clamp(1rem,2.4vw,2.5rem) 2.5rem}.top{display:flex;align-items:end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}.top p{margin:0}.top-actions{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}.period-nav{display:flex;gap:.25rem;padding:.2rem;border:1px solid #dce4ef;border-radius:.5rem;background:#fff}.period-nav a{padding:.4rem .65rem;border-radius:.35rem;text-decoration:none;color:#60728a;font-size:.8rem}.period-nav a[aria-current]{background:#173f79;color:#fff}.refresh,.panel-heading a{font-size:.8rem;font-weight:650;white-space:nowrap;text-decoration:none}.notice,.filter{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:.65rem .9rem;border:1px solid #d9e7f7;border-radius:.5rem;background:#eef5ff;margin-bottom:1rem}.notice p{margin:0;font-size:.78rem}.filter{background:#fff;font-size:.85rem}

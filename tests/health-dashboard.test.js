@@ -22,6 +22,16 @@ test('serves the particle script only through Access without querying analytics'
   assert.match(await response.text(), /prefers-reduced-motion/);
 });
 
+test('serves the dashboard favicon only through Access without querying analytics', async () => {
+  const request = new Request('https://dashboard.example/favicon.svg');
+  const env = { ANALYTICS_SQL: { query: () => { throw new Error('Unexpected analytics query'); } } };
+  assert.equal((await dashboard.fetch(request, env, {})).status, 403);
+  const response = await dashboard.fetch(request, env, { access: {} });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /^image\/svg\+xml/);
+  assert.match(await response.text(), /^<svg\b/);
+});
+
 test('renders authenticated reports safely and restricts reporting periods', async () => {
   const queries = [];
   const response = await dashboard.fetch(new Request('https://dashboard.example/?days=999'), {
@@ -50,7 +60,9 @@ test('renders authenticated reports safely and restricts reporting periods', asy
   assert.match(html, /Library homepage<\/span><strong>12<\/strong>/);
   assert.doesNotMatch(html, /<script>/);
   assert.match(html, /<script defer src="\/dashboard-particles\.js"><\/script>/);
+  assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\/favicon\.svg">/);
   assert.match(response.headers.get('content-security-policy'), /script-src 'self'/);
+  assert.match(response.headers.get('content-security-policy'), /img-src 'self'/);
   assert.match(html, /50%/);
   assert.match(html, /30 sec/);
   assert.match(html, /Header: make an appointment/);
