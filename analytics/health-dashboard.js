@@ -1,5 +1,6 @@
 import articles, { bodyAreas } from './health-articles.generated.js';
 import dashboardClient from './dashboard-client.generated.js';
+import { healthClickTargets, healthClinicClickPlacements } from '../src/lib/healthAnalytics.js';
 
 const headers = {
   'Content-Type': 'text/html; charset=utf-8',
@@ -74,7 +75,6 @@ const clickEvents = Object.keys(eventLabels).filter((event) => event !== 'page_v
 const reportViews = {
   overview: 'Overview',
   articles: 'Articles',
-  engagement: 'Engagement',
   clicks: 'Clicks',
   body: 'Body map',
   activity: 'Activity',
@@ -82,6 +82,10 @@ const reportViews = {
 
 function label(labels, key) {
   return Object.hasOwn(labels, key) ? labels[key] : key;
+}
+
+function targetLabel(key) {
+  return healthClinicClickPlacements[key]?.placement || label(targetLabels, key);
 }
 
 function count(value) {
@@ -117,20 +121,25 @@ function groupBodyAreas(stats, unknownViews) {
   return { grouped, unclassified };
 }
 
-function bodyHeatmap(grouped, days, unclassified) {
+function bodyFigure(grouped, days, preview = false) {
   const maximum = Math.max(0, ...grouped.map((region) => region.views));
   const colors = ['#dce6f2', '#a8d7f0', '#60b8d7', '#f7be62', '#e66a42', '#bc3034'];
-  const topArticles = (region) => region.articles.sort((a, b) => b.views - a.views).slice(0, 5);
   const svg = grouped.map((region) => {
     const level = region.views ? Math.max(1, Math.ceil(region.views / maximum * 5)) : 0;
-    return `<a id="heat-${region.id}" href="#body-${region.id}" aria-label="${escapeHtml(region.name)}: ${count(region.views)} article views. Show top articles"><g fill="${colors[level]}">${region.shape}</g></a>`;
+    const target = `${preview ? `?view=body&amp;days=${days}` : ''}#body-${region.id}`;
+    return `<a id="heat-${region.id}" href="${target}" aria-label="${escapeHtml(region.name)}: ${count(region.views)} article views. Show top articles"><g fill="${colors[level]}">${region.shape}</g></a>`;
   }).join('');
+  return `<div class="body-figure"><svg viewBox="0 0 200 430" role="group" aria-label="Select a body area to see its most viewed articles">${svg}</svg><p class="heat-legend"><span>Fewer views</span><i></i><span>More views</span></p></div>`;
+}
+
+function bodyHeatmap(grouped, days, unclassified) {
+  const topArticles = (region) => region.articles.sort((a, b) => b.views - a.views).slice(0, 5);
   const info = grouped.map((region) => `<div class="heat-info info-${region.id}"><strong>${escapeHtml(region.name)}: ${count(region.views)} views</strong>${region.articles.length ? `<ol>${topArticles(region).map((article) => `<li>${escapeHtml(articles[article.id])} (${count(article.views)})</li>`).join('')}</ol>` : '<p>No views recorded.</p>'}</div>`).join('');
   const selectors = grouped.map((region) => `.body-map:has(#heat-${region.id}:hover) .info-${region.id},.body-map:has(#heat-${region.id}:focus) .info-${region.id}{display:block}`).join('');
   const lists = grouped.map((region) => `<section id="body-${region.id}"><h3>${escapeHtml(region.name)} <span>${count(region.views)} views</span></h3>${region.articles.length ? `<ol>${topArticles(region).map((article) => `<li><a href="?view=articles&amp;days=${days}&amp;article=${encodeURIComponent(article.id)}">${escapeHtml(articles[article.id])}</a> <span>${count(article.views)}</span></li>`).join('')}</ol>` : '<p>No views recorded.</p>'}</section>`).join('');
   return `<section class="panel detail"><h2>Body-area article heat map</h2>
     <p>Article views only; searches are not collected. Areas are inferred from article titles. A view can count in multiple areas, and the diagram does not describe a visitor's symptoms.</p>
-    <div class="body-map"><div class="body-figure"><svg viewBox="0 0 200 430" role="group" aria-label="Select a body area to see its most viewed articles">${svg}</svg><p class="heat-legend"><span>Fewer views</span><i></i><span>More views</span></p></div>
+    <div class="body-map">${bodyFigure(grouped, days)}
     <div class="body-map-help"><p class="heat-default">Hover or focus an area for its top five articles. Select an area to jump to its list below.</p>${info}</div></div>
     <p>${count(unclassified)} article views could not be assigned to a body area. Older events without article identifiers are not included.</p>
     <div class="body-area-lists">${lists}</div><style>${selectors}</style></section>`;
@@ -152,7 +161,7 @@ export default {
     const requestedArticle = url.searchParams.get('article');
     if (requestedArticle && !Object.hasOwn(articles, requestedArticle)) return new Response('Unknown article', { status: 400, headers });
     const requestedView = url.searchParams.get('view');
-    const view = requestedView && Object.hasOwn(reportViews, requestedView) ? requestedView : requestedArticle ? 'articles' : 'overview';
+    const view = requestedView === 'engagement' ? 'articles' : requestedView && Object.hasOwn(reportViews, requestedView) ? requestedView : requestedArticle ? 'articles' : 'overview';
     const selectedArticle = view === 'overview' || view === 'body' ? '' : requestedArticle || '';
     const start = new Date(Date.now() - Number(days) * 86400000).toISOString();
     let result;
@@ -212,16 +221,33 @@ export default {
         articleStats.set(row.article, stats);
       }
       if (clickEvents.includes(row.event) && (!selectedArticle || row.article === selectedArticle)) {
-        const name = row.detail ? label(targetLabels, row.detail) : `${label(eventLabels, row.event)} (other placement)`;
+        const name = row.detail ? targetLabel(row.detail) : `${label(eventLabels, row.event)} (other placement)`;
         targetCounts.set(name, (targetCounts.get(name) || 0) + value);
       }
     }
     const reportLink = (name, article = '', period = days) => `?view=${name}&amp;days=${period}${article ? `&amp;article=${encodeURIComponent(article)}` : ''}`;
     const trackedClicks = clickEvents.reduce((sum, event) => sum + (totals.get(event) || 0), 0);
     const scopedRows = selectedArticle ? result.data.filter((row) => row.article === selectedArticle) : result.data;
+    const destinations = ['Contact page', 'RPT Clinic homepage', 'RPT landing page'];
+    const destinationCounts = new Map(destinations.map((destination) => [destination, 0]));
+    const destinationDetails = new Map();
+    for (const row of scopedRows) {
+      if (!Object.hasOwn(healthClinicClickPlacements, row.detail) || healthClickTargets[row.detail] !== row.event) continue;
+      const { destination, placement } = healthClinicClickPlacements[row.detail];
+      const value = Number(row.events);
+      destinationCounts.set(destination, destinationCounts.get(destination) + value);
+      const source = row.article ? label(articles, row.article) : label(sectionLabels, row.section);
+      const key = JSON.stringify([destination, placement, source]);
+      destinationDetails.set(key, (destinationDetails.get(key) || 0) + value);
+    }
+    const destinationBars = destinations.map((destination) => ({ label: destination, count: destinationCounts.get(destination) }));
+    const destinationRows = [...destinationDetails.entries()].sort((a, b) => b[1] - a[1]).map(([key, value]) => {
+      const [destination, placement, source] = JSON.parse(key);
+      return `<tr><td>${escapeHtml(placement)}</td><td>${escapeHtml(destination)}</td><td>${escapeHtml(source)}</td><td>${count(value)}</td></tr>`;
+    }).join('');
     const actionBars = clickEvents.map((event) => ({ label: eventLabels[event], count: scopedRows.filter((row) => row.event === event).reduce((sum, row) => sum + Number(row.events), 0) }));
     const sectionBars = Object.keys(sectionLabels).map((section) => ({ label: sectionLabels[section], count: viewsBySection.get(section) || 0 }));
-    const rows = scopedRows.filter((row) => clickEvents.includes(row.event) || row.event === 'page_view').map((row) => `<tr><td>${escapeHtml(label(eventLabels, row.event))}</td><td>${escapeHtml(label(sectionLabels, row.section))}</td><td>${escapeHtml(row.article ? label(articles, row.article) : '—')}</td><td>${escapeHtml(row.detail ? label(targetLabels, row.detail) : '—')}</td><td>${count(Number(row.events))}</td></tr>`).join('');
+    const rows = scopedRows.filter((row) => clickEvents.includes(row.event) || row.event === 'page_view').map((row) => `<tr><td>${escapeHtml(label(eventLabels, row.event))}</td><td>${escapeHtml(label(sectionLabels, row.section))}</td><td>${escapeHtml(row.article ? label(articles, row.article) : '—')}</td><td>${escapeHtml(row.detail ? targetLabel(row.detail) : '—')}</td><td>${count(Number(row.events))}</td></tr>`).join('');
     const sortedArticles = [...articleStats.entries()].sort((a, b) => b[1].views - a[1].views || articles[a[0]].localeCompare(articles[b[0]]));
     const scopedArticles = selectedArticle ? sortedArticles.filter(([id]) => id === selectedArticle) : sortedArticles;
     const articleTable = (entries, compact = false) => entries.length ? `<div class="table-wrap"><table><thead><tr><th>Article</th><th>Views</th>${compact ? '' : '<th>25%</th>'}<th>50%</th>${compact ? '' : '<th>75%</th><th>End</th>'}<th>Engaged / view</th><th>Appointment clicks</th></tr></thead><tbody>${entries.map(([id, stats]) =>
@@ -256,16 +282,17 @@ export default {
     </section>
     <div class="overview-grid">
       <section class="panel wide"><div class="panel-heading"><div><h2>Top articles</h2><p>Views and reading progress</p></div><a href="${reportLink('articles')}">All articles →</a></div>${articleTable(sortedArticles.slice(0, 6), true)}</section>
+      <section class="panel"><div class="panel-heading"><div><h2>Body-area interest</h2><p>Article views by topic area</p></div><a href="${reportLink('body')}">Body map →</a></div><div class="body-preview">${bodyFigure(bodyData.grouped, days, true)}<div class="body-preview-stats">${bodyPreview.length ? bars(bodyPreview) : '<p class="empty">No body-area views recorded in this period.</p>'}</div></div><p>Areas are inferred from article titles and can overlap.</p></section>
       <section class="panel"><div class="panel-heading"><div><h2>Page views by section</h2><p>All tracked library pages</p></div></div>${bars(sectionBars)}</section>
       <section class="panel"><div class="panel-heading"><div><h2>Recent daily views</h2><p>Detroit time</p></div><a href="${reportLink('activity')}">Activity →</a></div>${dailyTable(dailyEntries.slice(0, 7))}</section>
+      <section class="panel"><div class="panel-heading"><div><h2>Clicks to RPT Clinic</h2><p>Known destinations, not traffic sources</p></div><a href="${reportLink('clicks')}">Click details →</a></div>${bars(destinationBars)}<p>Newly tracked links count from rollout; older clicks with unknown destinations are excluded.</p></section>
       <section class="panel"><div class="panel-heading"><div><h2>Top click placements</h2><p>Selected links and buttons</p></div><a href="${reportLink('clicks')}">All clicks →</a></div>${targetBars.length ? bars(targetBars.slice(0, 5)) : '<p class="empty">No clicks recorded in this period.</p>'}</section>
-      <section class="panel"><div class="panel-heading"><div><h2>Body-area interest</h2><p>Article views by topic area</p></div><a href="${reportLink('body')}">Body map →</a></div>${bodyPreview.length ? bars(bodyPreview) : '<p class="empty">No body-area views recorded in this period.</p>'}</section>
     </div>`;
     const reports = {
       overview,
-      articles: `<section class="panel"><div class="panel-heading"><div><h2>Article performance</h2><p>Article-level tracking began with the expanded analytics rollout. Select an article to filter reports.</p></div></div>${articleTable(scopedArticles)}</section>`,
-      engagement: `<section class="panel"><div class="panel-heading"><div><h2>Reading progress and engagement</h2><p>Milestones measure article copy. Engagement is estimated in 15-second intervals.</p></div></div>${articleTable(scopedArticles)}</section>`,
-      clicks: `<div class="report-grid"><section class="panel"><h2>${selectedArticle ? 'Clicks on this article' : 'Clicks by placement'}</h2><p>Selected links and buttons; counts are not unique people.</p>${targetBars.length ? bars(targetBars) : '<p class="empty">No clicks recorded in this period.</p>'}</section><section class="panel"><h2>Actions by type</h2><p>${selectedArticle ? 'For this article' : 'Across the library'}.</p>${bars(actionBars)}</section></div>`,
+      articles: `<section class="panel"><div class="panel-heading"><div><h2>Article performance and engagement</h2><p>Article-level tracking began with the expanded analytics rollout. Select an article to filter reports. Milestones measure article copy; engagement is estimated in 15-second intervals.</p></div></div>${articleTable(scopedArticles)}</section>`,
+      clicks: `<div class="report-grid"><section class="panel"><h2>${selectedArticle ? 'Clicks on this article' : 'Clicks by placement'}</h2><p>Selected links and buttons; counts are not unique people.</p>${targetBars.length ? bars(targetBars) : '<p class="empty">No clicks recorded in this period.</p>'}</section><section class="panel"><h2>Actions by type</h2><p>${selectedArticle ? 'For this article' : 'Across the library'}.</p>${bars(actionBars)}</section></div>
+        <section class="panel detail"><h2>RPT destination clicks by placement and source</h2><p>Contact, homepage and landing-page clicks with known destinations. New placements count from rollout; legacy clicks with unspecified destinations are excluded. Sources are the library section or article where the click occurred, not organic traffic sources.</p>${destinationRows ? `<div class="table-wrap"><table><thead><tr><th>Placement</th><th>Destination</th><th>Source page</th><th>Clicks</th></tr></thead><tbody>${destinationRows}</tbody></table></div>` : '<p class="empty">No known destination clicks recorded in this period.</p>'}</section>`,
       body: view === 'body' ? bodyHeatmap(bodyData.grouped, days, bodyData.unclassified) : '',
       activity: `<div class="report-grid"><section class="panel"><h2>${selectedArticle ? 'Article views by day' : 'Page views by day'}</h2><p>Detroit time; the first and last day may be partial.</p>${dailyTable(dailyEntries)}</section><section class="panel"><h2>${selectedArticle ? 'Article views by hour' : 'Page views by hour'}</h2><p>Combined across the selected period, in Detroit time.</p>${hourlyRows ? `<div class="table-wrap"><table><thead><tr><th>Local hour</th><th>Views</th></tr></thead><tbody>${hourlyRows}</tbody></table></div>` : '<p class="empty">No views recorded in this period.</p>'}</section></div>
         <section class="panel detail"><h2>Event details</h2><p>Section and article indicate where an event happened, not its destination. Earlier events have no article or placement.</p>${rows ? `<div class="table-wrap"><table><thead><tr><th>Event</th><th>Section</th><th>Article</th><th>Placement</th><th>Count</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="empty">No events recorded in this period.</p>'}</section>`,
@@ -278,6 +305,7 @@ export default {
       .overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.overview-grid .wide{grid-column:span 2}.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.panel{min-width:0;background:#fff;border:1px solid #e0e6ef;border-radius:.65rem;padding:1rem 1.1rem}.panel-heading{display:flex;justify-content:space-between;align-items:start;gap:1rem;margin-bottom:.6rem}.panel p{font-size:.78rem;margin-bottom:.6rem}.panel-heading p{margin:0}.detail{margin-top:1rem}.empty{padding:.75rem 0;color:#718096}.bars{list-style:none;padding:0;margin:.8rem 0 0}.bars li+li{margin-top:.65rem}.bar-label{display:flex;justify-content:space-between;gap:.6rem;font-size:.78rem}.bar-track{height:.3rem;background:#edf2f8;border-radius:1rem;margin-top:.25rem;overflow:hidden}.bar-fill{height:100%;background:#3578cf;border-radius:1rem}
       .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.78rem}th,td{text-align:left;padding:.55rem .6rem;border-bottom:1px solid #edf0f5}th{color:#718096;font-size:.7rem;font-weight:650;white-space:nowrap}td:not(:first-child),th:not(:first-child){text-align:right;white-space:nowrap}td:first-child{min-width:10rem}td a{text-decoration:none}td a:hover{text-decoration:underline}.footnote{font-size:.72rem;margin:1.2rem 0 0}
       .body-map{display:flex;align-items:center;gap:2rem;flex-wrap:wrap}.body-figure{width:min(220px,100%);flex:none}.body-figure svg{width:100%;height:auto}.body-figure svg a{cursor:pointer}.body-figure svg a g{stroke:#fff;stroke-width:2}.body-figure svg a:hover g,.body-figure svg a:focus g{stroke:#17345c;stroke-width:3}.body-map-help{flex:1;min-width:min(100%,240px)}.heat-info{display:none}.body-map:has(svg a:hover) .heat-default,.body-map:has(svg a:focus) .heat-default{display:none}.heat-legend{display:flex;align-items:center;gap:.4rem;font-size:.7rem!important}.heat-legend i{width:4rem;height:.5rem;background:linear-gradient(90deg,#a8d7f0,#bc3034);border-radius:1rem}.body-area-lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:.75rem}.body-area-lists section{background:#f4f7fb;border-radius:.5rem;padding:.8rem}.body-area-lists h3{margin:0;font-size:.9rem}.body-area-lists h3 span,.body-area-lists li span{color:#60728a;font-size:.78rem}.body-area-lists ol,.heat-info ol{padding-left:1.3rem}
+      .body-preview{display:flex;align-items:center;gap:1rem}.body-preview .body-figure{width:clamp(90px,9vw,135px)}.body-preview .heat-legend{font-size:.6rem!important;gap:.2rem;white-space:nowrap}.body-preview .heat-legend i{width:1.5rem;flex:none}.body-preview-stats{flex:1;min-width:0}.body-preview-stats .bars{margin:0}
       @media(max-width:1050px){.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-grid .wide{grid-column:span 2}}@media(max-width:760px){.shell{display:block}.sidebar{padding:.8rem 1rem;border-right:0;border-bottom:1px solid #e0e6ef}.sidebar-inner{position:static}.brand-name span,.nav-label{display:none}.report-nav{display:flex;overflow-x:auto;gap:.2rem;margin-top:.6rem}.report-nav a{white-space:nowrap;padding:.5rem .65rem}.nav-marker{display:none}main{padding:1rem}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card:nth-child(3){border-left:0}.card:nth-child(n+3){border-top:1px solid #edf0f5}.overview-grid,.report-grid{grid-template-columns:1fr}.overview-grid .wide{grid-column:auto}.top-actions{width:100%;justify-content:space-between}}
       body{background:#07192d;background-image:radial-gradient(ellipse at 82% 10%,#0a4050 0,transparent 50%),linear-gradient(135deg,#0b2548,#071929 75%);background-attachment:fixed;color:#edf7ff;font-size:14px}
       #dashboard-particles{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.38;overflow:hidden}

@@ -65,11 +65,14 @@ test('renders authenticated reports safely and restricts reporting periods', asy
   assert.match(response.headers.get('content-security-policy'), /img-src 'self'/);
   assert.match(html, /50%/);
   assert.match(html, /30 sec/);
-  assert.match(html, /Header: make an appointment/);
+  assert.match(html, /Header appointment button/);
   assert.match(html, /2026-12-01/);
   assert.match(html, /Top articles/);
   assert.match(html, /href="\?view=body&amp;days=7"/);
   assert.doesNotMatch(html, /Body-area article heat map/);
+  assert.match(html, /id="heat-back" href="\?view=body&amp;days=7#body-back" aria-label="Back and spine: 8 article views/);
+  assert.match(html, /Areas are inferred from article titles and can overlap/);
+  assert.doesNotMatch(html, /href="\?view=engagement/);
   assert.ok(Date.parse(queries[0].params.start) > Date.now() - 8 * 86400000);
   assert.ok(Date.parse(queries[0].params.start) <= Date.now() - 7 * 86400000);
   assert.match(queries[0].query, /COUNT\(\*\) AS events/);
@@ -147,7 +150,7 @@ test('preserves the article filter across reports and applies it to clicks and d
   const html = await response.text();
   assert.equal(response.status, 200);
   assert.match(html, /Clicks on this article/);
-  assert.match(html, /Question guide: appointment CTA/);
+  assert.match(html, /Question guide appointment button/);
   assert.doesNotMatch(html, /Article hero: Google rating/);
   assert.match(html, /href="\?view=activity&amp;days=30&amp;article=sciatica"/);
   assert.match(html, /href="\?view=clicks&amp;days=30">Clear filter/);
@@ -159,7 +162,11 @@ test('preserves the article filter across reports and applies it to clicks and d
   assert.match(activityHtml, /09:00–09:59/);
   assert.doesNotMatch(activityHtml, /back-pain/);
   const engagement = await dashboard.fetch(new Request('https://dashboard.example/?view=engagement&days=30&article=sciatica'), env, { access: {} });
-  assert.match(await engagement.text(), /<th>25%<\/th>[\s\S]*<th>75%<\/th><th>End<\/th>/);
+  const engagementHtml = await engagement.text();
+  assert.match(engagementHtml, /<h1>Articles<\/h1>/);
+  assert.match(engagementHtml, /Article: <strong>Sciatica Pain/);
+  assert.match(engagementHtml, /<th>25%<\/th>[\s\S]*<th>75%<\/th><th>End<\/th>/);
+  assert.match(engagementHtml, /href="\?view=articles&amp;days=7&amp;article=sciatica"/);
   assert.equal((await dashboard.fetch(new Request('https://dashboard.example/?article=unknown'), {}, { access: {} })).status, 400);
 });
 
@@ -168,7 +175,6 @@ test('each report renders its own section and keeps the selected reporting perio
   for (const [view, heading] of [
     ['overview', 'Top articles'],
     ['articles', 'Article performance'],
-    ['engagement', 'Reading progress and engagement'],
     ['clicks', 'Clicks by placement'],
     ['body', 'Body-area article heat map'],
     ['activity', 'Event details'],
@@ -187,7 +193,27 @@ test('opens legacy article bookmarks in the filtered articles report', async () 
   const html = await response.text();
   assert.match(html, /<h1>Articles<\/h1>/);
   assert.match(html, /Article: <strong>Sciatica Pain/);
-  assert.match(html, /href="\?view=engagement&amp;days=30&amp;article=sciatica"/);
+  assert.match(html, /href="\?view=clicks&amp;days=30&amp;article=sciatica"/);
   assert.match(html, /href="\?view=articles&amp;days=7&amp;article=sciatica"/);
   assert.match(html, /href="\?view=body&amp;days=30"/);
+});
+
+test('summarizes known clinic destinations and ranks placements by source without guessing legacy destinations', async () => {
+  const rows = [
+    { event: 'appointment', section: 'article', article: 'sciatica', detail: 'copy_contact', events: 3 },
+    { event: 'appointment', section: 'library', article: '', detail: 'header_appointment', events: 2 },
+    { event: 'explore_rpt', section: 'article', article: 'sciatica', detail: 'hero_clinic_home', events: 4 },
+    { event: 'explore_rpt', section: 'article', article: 'back-pain', detail: 'bottom_clinic_landing', events: 1 },
+    { event: 'explore_rpt', section: 'article', article: 'sciatica', detail: 'hero_explore', events: 50 },
+  ];
+  const env = { ANALYTICS_SQL: { query: (input) => ({ data: input.query.includes('formatDateTime') ? [] : rows }) } };
+  const overview = await (await dashboard.fetch(new Request('https://dashboard.example/?view=overview'), env, { access: {} })).text();
+  assert.match(overview, /Contact page<\/span><strong>5<\/strong>/);
+  assert.match(overview, /RPT Clinic homepage<\/span><strong>4<\/strong>/);
+  assert.match(overview, /RPT landing page<\/span><strong>1<\/strong>/);
+  const clicks = await (await dashboard.fetch(new Request('https://dashboard.example/?view=clicks&article=sciatica'), env, { access: {} })).text();
+  assert.match(clicks, /Article text link<\/td><td>Contact page<\/td><td>Sciatica Pain[^<]*<\/td><td>3<\/td>/);
+  assert.match(clicks, /Article hero button<\/td><td>RPT Clinic homepage<\/td><td>Sciatica Pain[^<]*<\/td><td>4<\/td>/);
+  assert.doesNotMatch(clicks, /<td>RPT landing page<\/td>/);
+  assert.match(clicks, /legacy clicks with unspecified destinations are excluded/);
 });

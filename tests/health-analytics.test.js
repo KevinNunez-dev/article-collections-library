@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../analytics/health-events.js';
+import { classifyHealthClinicClick } from '../src/lib/healthAnalytics.js';
 
 const origin = 'https://rptclinic.com';
 const endpoint = `${origin}/health/_events`;
@@ -97,4 +98,28 @@ test('rejects unknown articles, free-form data, invalid milestones and mismatche
     assert.equal((await worker.fetch(request(body), env)).status, 400);
   }
   assert.equal(points.length, 0);
+});
+
+test('classifies only approved clinic destinations and placements without recording URLs', async () => {
+  for (const [url, placement, event, detail] of [
+    ['https://rptclinic.com/contact/?name=private', 'copy', 'appointment', 'copy_contact'],
+    ['https://rptclinic.com/', 'hero', 'explore_rpt', 'hero_clinic_home'],
+    ['https://rptclinic.com/health/clinic/rpt/', 'bottom', 'explore_rpt', 'bottom_clinic_landing'],
+    ['https://rptclinic.com/contact/', 'clinic_panel', 'appointment', 'clinic_panel_contact'],
+    ['https://rptclinic.com/contact/', 'footer', 'appointment', 'footer_contact'],
+  ]) {
+    const click = classifyHealthClinicClick(url, placement);
+    assert.deepEqual(click, { event, detail });
+    const { env, points } = setup();
+    assert.equal((await worker.fetch(request({ ...click, section: 'article', article: 'sciatica' }), env)).status, 204);
+    assert.deepEqual(points[0].blobs, [event, 'article', 'sciatica', detail]);
+  }
+  for (const [url, placement] of [
+    ['https://rptclinic.com.evil.example/contact/', 'copy'],
+    ['http://rptclinic.com/contact/', 'copy'],
+    ['https://rptclinic.com/health/clinic/rpt/troy/', 'copy'],
+    ['https://rptclinic.com/contact/other', 'copy'],
+    ['https://rptclinic.com/', 'footer'],
+    ['not a URL', 'copy'],
+  ]) assert.equal(classifyHealthClinicClick(url, placement), null);
 });

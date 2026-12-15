@@ -18,14 +18,14 @@ const section = path === '/health' ? 'library'
     <p class="consent-error" data-consent-error role="alert" hidden>We couldn't save your choice. Analytics is off for this page; check your browser's storage settings.</p>
   </div>
   <div class="consent-actions">
-    <button type="button" data-consent-choice="declined">Turn off analytics</button>
-    <button type="button" data-consent-choice="enabled">Turn on analytics</button>
     <button type="button" data-analytics-close>Close</button>
+    <button type="button" data-consent-choice="enabled">Turn on analytics</button>
+    <button type="button" data-consent-choice="declined">Turn off analytics</button>
   </div>
 </aside>
 
 <script>
-  import { healthClickTargets, healthEvents } from '../lib/healthAnalytics.js';
+  import { classifyHealthClinicClick, healthClickTargets, healthEvents } from '../lib/healthAnalytics.js';
   import { healthAnalyticsChoiceKey as storageKey, previousHealthAnalyticsChoiceKey as previousStorageKey, readHealthAnalyticsPreference } from '../lib/healthAnalyticsPreferences.js';
   import { createEngagementClock, reachedDepths } from '../lib/healthEngagement.js';
 
@@ -147,6 +147,13 @@ const section = path === '/health' ? 'library'
     });
     document.addEventListener('click', (event) => {
       if (!(event.target instanceof Element)) return;
+      const anchor = event.target.closest<HTMLAnchorElement>('a[href]');
+      const placement = anchor?.dataset.healthClinicPlacement || (anchor?.closest('[data-article-copy]') ? 'copy' : '');
+      const clinicClick = anchor && placement ? classifyHealthClinicClick(anchor.href, placement) : null;
+      if (clinicClick) {
+        track(clinicClick.event, clinicClick.detail);
+        return;
+      }
       const link = event.target.closest<HTMLElement>('[data-health-event]');
       if (link?.dataset.healthEvent) {
         const target = link.dataset.healthTarget;
@@ -221,6 +228,8 @@ const section = path === '/health' ? 'library'
   p { margin: 0 0 .5rem; font-size: .9rem; line-height: 1.5; }
   .consent-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
   button { padding: .6rem .9rem; border: 1px solid var(--brand-primary); border-radius: .4rem; background: #fff; color: var(--brand-primary-dark); font: inherit; font-weight: 700; cursor: pointer; }
+  button[data-consent-choice] { margin-left: auto; }
+  button[data-consent-choice="declined"] { min-height: 44px; padding: .6rem .25rem; border-color: transparent; background: transparent; color: #52657d; font-size: .875rem; font-weight: 500; text-decoration: underline; text-underline-offset: .15em; }
   button[data-consent-choice="enabled"] { background: var(--brand-primary); color: #fff; }
   button[hidden] { display: none; }
   button:focus-visible, a:focus-visible { outline: 3px solid #1e63d6; outline-offset: 3px; }
