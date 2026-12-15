@@ -1,3 +1,34 @@
+const creditedThumbnails: Record<string, {
+  src: string;
+  author: string;
+  authorUrl?: string;
+  source: string;
+  license: string;
+  licenseUrl?: string;
+}> = {
+  "back-pain-after-slipping-on-ice": {
+    src: "/health/images/articles/snowy-sidewalk-dallas.jpg",
+    author: "Matthew T Rader",
+    authorUrl: "https://matthewtrader.com",
+    source: "https://commons.wikimedia.org/wiki/File:Deep_Ellum_sidewalk_covered_with_snow_in_Dallas_snow_storm_2021.jpg",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+  },
+  "back-pain-holiday-decorating": {
+    src: "/health/images/articles/decorating-capitol-christmas-tree.jpg",
+    author: "USCapitol",
+    source: "https://commons.wikimedia.org/wiki/File:Decorating_the_2022_Capitol_Christmas_Tree_(52530234000).jpg",
+    license: "Public domain",
+  },
+  "bulging-disc-flare-up-during-holidays": {
+    src: "/health/images/articles/skeleton-model.jpg",
+    author: "Hans-Jürgen Neubert",
+    source: "https://commons.wikimedia.org/wiki/File:Skeleton_Model_5579_HaJN.jpg",
+    license: "CC BY 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+  },
+};
+
 const imageByArticleId: Record<string, string> = {
   "back-pain": "/health/images/Back/backpain.jpg",
   "lower-back-pain": "/health/images/Back/backpain.jpg",
@@ -612,6 +643,10 @@ export function getArticlePhoto(articleId: string) {
   return photoByArticleId[articleId];
 }
 
+export function getArticleThumbnailCredit(articleId: string) {
+  return creditedThumbnails[articleId];
+}
+
 const defaultImages = [
   "/health/images/rpt-clinic-treatment.jpg",
   "/health/images/rpt-clinic-treatment-2.jpg",
@@ -625,6 +660,7 @@ export function getArticleThumbnail(
 ) {
   const searchableText = `${articleId} ${title} ${category}`.toLowerCase();
 
+  if (creditedThumbnails[articleId]) return creditedThumbnails[articleId].src;
   if (photoByArticleId[articleId]) return photoByArticleId[articleId].src;
   if (imageByArticleId[articleId]) return imageByArticleId[articleId];
   if (/\bback\b|spine|sciatica|disc/.test(searchableText))

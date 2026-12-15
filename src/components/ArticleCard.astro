@@ -1,16 +1,18 @@
 ---
-import { getArticleThumbnail } from '../config/articleImages';
+import { getArticleThumbnail, getArticleThumbnailCredit } from '../config/articleImages';
 
 export interface Props { article: any; featured?: boolean; horizontal?: boolean }
 const { article, featured = false, horizontal = false } = Astro.props;
 const { data, id } = article;
 const thumbnail = getArticleThumbnail(id, data.image, data.title, data.category);
+const credit = getArticleThumbnailCredit(id);
 ---
 <article class:list={['article-card', { featured, horizontal }]}>
 	<a class="article-card-thumbnail" href={`/health/${id}`} tabindex="-1" aria-hidden="true" data-health-event="article_open" data-health-target="article_card">
 		<img src={thumbnail} alt="" loading="lazy" onerror="this.onerror=null; this.src='/health/images/rpt-clinic-treatment.jpg';" />
 	</a>
 	<div class="article-card-content">
+		{credit && <p class="image-credit"><a href={credit.source}>Image</a>: {credit.authorUrl ? <a href={credit.authorUrl}>{credit.author}</a> : credit.author} · {credit.licenseUrl ? <a href={credit.licenseUrl}>{credit.license}</a> : credit.license} · resized and cropped</p>}
 		<p class="eyebrow"><a href={`/topics/${data.categorySlug}`} data-health-event="topic_open">{data.category}</a></p>
 		<h2><a href={`/health/${id}`} data-health-event="article_open" data-health-target="article_card">{data.title}</a></h2>
 		<p class="article-excerpt">{data.excerpt}</p>
@@ -24,6 +26,7 @@ const thumbnail = getArticleThumbnail(id, data.image, data.title, data.category)
 	.article-card-thumbnail { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--brand-surface); }
 	.article-card-thumbnail img { display: block; width: 100%; height: 100%; object-fit: cover; }
 	.article-card-content { min-width: 0; padding: 1.1rem; }
+	.article-card-content .image-credit { font-size: .65rem; line-height: 1.35; margin: 0 0 .65rem; }
 	.article-card-content .eyebrow { margin-top: 0; }
 	.article-card-content h2 { margin-top: 0; }
 	.article-excerpt { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }

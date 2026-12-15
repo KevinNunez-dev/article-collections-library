@@ -169,7 +169,7 @@ Public assets are served from:
 public/images/
 ```
 
-Article-card thumbnail assignments are centralized in:
+Article-card thumbnail assignments and third-party thumbnail credits are centralized in:
 
 ```text
 src/config/articleImages.ts
@@ -181,7 +181,7 @@ To connect a new article to a thumbnail, add an entry such as:
 'hamstring-pain': '/images/Leg/hamstring.jpg',
 ```
 
-Article cards automatically crop images into a fixed compact `4:3` thumbnail.
+Article cards automatically crop images into a fixed compact `4:3` thumbnail. For third-party photos, verify the license and display any required creator, source, license, and modification credits on every card that uses the photo.
 
 Image rules:
 
