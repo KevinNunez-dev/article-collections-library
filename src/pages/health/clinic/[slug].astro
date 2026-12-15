@@ -17,7 +17,6 @@ import Masthead from "../../../landing/components/defaultPageSections/Masthead.a
 import TreatPain from "../../../landing/components/defaultPageSections/TreatPain.astro";
 
 import { getClinicData } from "../../../landing/lib/clinicData";
-import { serviceAreas } from "../../../landing/lib/serviceAreas";
 
 // Landing-page data lives in src/landing/page_data/clinic/<slug>/*.json; "default" is the fallback.
 export async function getStaticPaths() {
@@ -35,21 +34,16 @@ const { seo, contactinfo, masthead, treatpain, logos, treatment, mediacoverage, 
   <FloatingNav />
   <MobileContactBar {...contactinfo} />
   <Masthead {...masthead} cityLanding={cityLanding} />
-  {cityLanding && <section class="container py-10"><h2 class="section-headline mb-4">Visiting RPT Clinic from {cityLanding}</h2><p>RPT Clinic welcomes people from {cityLanding} at our Troy location, 3250 W Big Beaver Road, Suite 426. Our DPT-led team assesses your needs and may use the RX2600 Therapeutic Robot to address appropriate muscular contributors to discomfort or limited movement. Contact us to discuss your goals and plan your visit.</p><p class="mt-4"><a class="underline" href="/health/first-robotic-precision-therapy-appointment/">What to expect at your first appointment</a> · <a class="underline" href="/health/">Explore the health library</a></p></section>}
-  <Treatment {...treatment} cityLanding={Boolean(cityLanding)} />
-  {!cityLanding && <Reviews {...reviews} client:load />}
-  <TreatPain {...treatpain} cityLanding={Boolean(cityLanding)} />
-  {!cityLanding && <MediaCoverage {...mediacoverage} />}
+  <Treatment {...treatment} cityLanding={cityLanding} />
+  <Reviews {...reviews} cityLanding={Boolean(cityLanding)} client:load />
+  <TreatPain {...treatpain} cityLanding={cityLanding} />
+  <MediaCoverage {...mediacoverage} />
   {!cityLanding && <Logos {...logos} client:load />}
   <Testimonials {...testimonials} cityLanding={Boolean(cityLanding)} client:load />
   <OurApproach {...ourapproach} />
   <FAQ {...faqs} />
   <OurSpecialists {...specialists} cityLanding={Boolean(cityLanding)} client:load />
-  <Location {...location} cityLanding={Boolean(cityLanding)} />
+  <Location {...location} cityLanding={cityLanding} />
   <ContactForm {...contactform} cityLanding={Boolean(cityLanding)} />
-  <nav class="container py-8" aria-label="Communities served by RPT Clinic in Troy">
-    <h2 class="text-xl font-bold mb-3">Communities served from our Troy clinic</h2>
-    <ul class="flex flex-wrap gap-x-4 gap-y-2">{serviceAreas.map((city) => <li><a class="underline" href={`/health/clinic/rpt/${city.slug}/`}>{city.name}</a></li>)}</ul>
-  </nav>
   <Footer {...footer} />
 </Layout>

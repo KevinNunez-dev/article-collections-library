@@ -2,6 +2,7 @@
 import ClinicPage from '../[slug].astro';
 import { getClinicData } from '../../../../landing/lib/clinicData';
 import { serviceAreas } from '../../../../landing/lib/serviceAreas';
+import { googleReviews } from '../../../../config/googleReviews';
 
 export function getStaticPaths() {
   return serviceAreas.map((city) => ({
@@ -23,23 +24,45 @@ const cityData = {
   masthead: { ...data.masthead, headline: `Robotic-Assisted Therapy for ${city.name}, Michigan` },
   treatpain: { ...data.treatpain, headlineMain: `Explore Robotic Precision Therapy from ${city.name}`, headline: 'A therapist-led approach at our Troy clinic', subMain: '' },
   location: { ...data.location, locations: troyLocations },
+  reviews: {
+    ...data.reviews,
+    reviews: data.reviews.reviews.filter((review: { reviewer: string }) => ['Judy Goldman', 'Mya Edwards', 'Cynthia Crouse'].includes(review.reviewer)),
+  },
+  mediacoverage: {
+    ...data.mediacoverage,
+    subheading: 'Explore media coverage and sponsored content featuring Robotic Precision Therapy.',
+    articles: data.mediacoverage.articles
+      .filter((article: { logoAlt: string }) => ["Crain's Detroit Business", 'Hour Detroit Magazine', 'Fox 2 News Detroit', 'WXYZ Channel 7 Detroit', 'WMYD TV 20 News'].includes(article.logoAlt))
+      .map((article: { logoAlt: string; [key: string]: string }) => ({
+        ...article,
+        title: article.logoAlt === 'Hour Detroit Magazine' ? 'Hour Detroit Sponsored Content' : article.title,
+        description: article.logoAlt === 'Hour Detroit Magazine' ? 'Read sponsored content about Robotic Precision Therapy.' : `Explore ${article.logoAlt} coverage featuring Robotic Precision Therapy.`,
+        linkUrl: article.logoAlt === 'Hour Detroit Magazine' ? 'https://www.hourdetroit.com/sponsor-content/tried-everything-and-still-in-pain/' : article.logoAlt === "Crain's Detroit Business" ? 'https://www.crainsdetroit.com/small-business/podcast-factors-consider-when-choosing-space-your-small-business' : article.linkUrl,
+      })),
+  },
   testimonials: {
     ...data.testimonials,
     headline: 'Patient Experiences at RPT Clinic in Troy',
     videoTestimonials: data.testimonials.videoTestimonials.filter((item: { location: string }) => item.location === 'Troy'),
-    textTestimonials: data.testimonials.textTestimonials.filter((item: { location: string; testimonial: string }) => item.location === 'Troy' && !item.testimonial.includes('- Todd')),
+    textTestimonials: [
+      ...data.testimonials.textTestimonials.filter((item: { location: string; testimonial: string }) => item.location === 'Troy' && !item.testimonial.includes('- Todd')),
+      ...googleReviews.reviews.filter((review) => ['Mayur Hole', 'Judy Goldman', 'DIRECTIONS'].includes(review.author)).map((review) => ({
+        testimonial: `${review.excerpt} - ${review.author}`,
+        location: 'Troy',
+      })),
+    ],
   },
   specialists: {
     ...data.specialists,
     headline: 'Meet the RPT Clinic Team in Troy',
     specialists: data.specialists.specialists
       .filter((member: { name: string }) => ['Dr. Lauren Michon', 'Dr. Becca Wilner', 'Ben Blankenship'].includes(member.name))
-      .map((member: { name: string }) => ({ ...member, desc: 'A member of the RPT Clinic care team in Troy.' })),
+      .map((member: { name: string }) => member.name === 'Ben Blankenship' ? { ...member, desc: 'Founder and member of the RPT Clinic care team in Troy.' } : member),
   },
   faqs: {
     ...data.faqs,
     faqs: [
-      { question: `WHERE IS THE CLINIC FOR ${city.name.toUpperCase()} RESIDENTS?`, answer: 'RPT Clinic is located at 3250 W Big Beaver Road, Suite 426, Troy, MI 48084. Please contact the clinic for directions or appointment details.' },
+      { question: `WHERE IS THE CLINIC FOR ${city.name.toUpperCase()} RESIDENTS?`, answer: `RPT Clinic welcomes patients from ${city.name} at 3250 W Big Beaver Road, Suite 426, Troy, MI 48084. Use the directions button below to plan your visit or call the clinic for help.` },
       { question: 'WHAT IS ROBOTIC PRECISION THERAPY?', answer: 'Robotic Precision Therapy uses the RX2600 Therapeutic Robot as part of a therapist-led approach. After assessment, the team may use it to address appropriate muscular contributors to discomfort or limited movement.' },
       { question: 'WHAT HAPPENS AT THE FIRST VISIT?', answer: 'The care team discusses your concerns and assesses your needs. Ask the clinic what to bring and whether this approach is appropriate for you.' },
       { question: 'HOW MANY VISITS WILL I NEED?', answer: 'The number of visits varies by person and their needs. Discuss your goals and plan with the care team after assessment.' },

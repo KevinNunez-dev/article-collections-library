@@ -22,6 +22,13 @@ test('built city pages have distinct metadata, Troy clinic details and sitemap e
     assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, city);
     assert.ok(html.includes('3250 W Big Beaver'), city);
     assert.ok(html.includes('DPT-led'), city);
+    assert.ok(html.includes(`origin=${encodeURIComponent(`${city}, MI`)}`), city);
+    assert.ok(html.includes(`Directions from ${city}`), city);
+    assert.ok(html.includes('Troy Patient Reviews'), city);
+    assert.ok(html.includes('Media Coverage'), city);
+    assert.ok(html.includes('Hour Detroit Sponsored Content'), city);
+    assert.ok(html.includes('Mayur Hole'), city);
+    assert.doesNotMatch(html, /Communities served from our Troy clinic|Visiting RPT Clinic from/);
     assert.match(html, /href="#contact" id="btn-email"/);
     assert.doesNotMatch(html, /7138 Sashabaw|251 Diversion Street/);
     assert.doesNotMatch(html, /Pain Resolution 4 to 6 Sessions|Outperforms Other Methods|Most patients feel relief within their first few sessions/);
@@ -33,5 +40,5 @@ test('the original clinic prototype keeps its existing content', async () => {
   const html = await readFile(new URL('../dist/health/clinic/rpt/index.html', import.meta.url), 'utf8');
   assert.match(html, /Pain Relief Treatment/);
   assert.match(html, /Locations Near You/);
-  assert.match(html, /href="\/health\/clinic\/rpt\/clarkston\/"/);
+  assert.doesNotMatch(html, /Communities served from our Troy clinic/);
 });

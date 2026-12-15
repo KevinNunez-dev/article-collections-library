@@ -1,7 +1,7 @@
 ---
 interface Props {
   locations: LocationData[];
-  cityLanding?: boolean;
+  cityLanding?: string;
 }
 
 export interface LocationData {
@@ -45,7 +45,7 @@ const locationsList = (props.locations || []).sort((a, b) =>
     <!-- Section Header -->
     <div class="text-center mb-6">
       <h2 class="text-3xl md:text-4xl font-bold text-white mb-2">{props.cityLanding ? 'Visit RPT Clinic in Troy' : 'Locations Near You'}</h2>
-      <p class="text-lg text-gray-300">{props.cityLanding ? 'Our Troy clinic welcomes patients from nearby communities.' : 'Find a clinic near you'}</p>
+      <p class="text-lg text-gray-300">{props.cityLanding ? `Planning a visit from ${props.cityLanding}? Adjust your starting point in Google Maps for a personalized route.` : 'Find a clinic near you'}</p>
     </div>
 
     <!-- THREE COLUMN LAYOUT: List | Details | Map -->
@@ -171,7 +171,7 @@ const locationsList = (props.locations || []).sort((a, b) =>
 
              
               <a
-                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${location.street}, ${location.suite}, ${location.citystatezip}`)}`}
+                href={`https://www.google.com/maps/dir/?api=1${props.cityLanding ? `&origin=${encodeURIComponent(`${props.cityLanding}, MI`)}` : ''}&destination=${encodeURIComponent(`${location.street}, ${location.suite}, ${location.citystatezip}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 class="flex items-center justify-center gap-2 w-full px-6 py-3.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-bold transition-colors shadow-lg text-base tracking-wide uppercase mb-3"
@@ -180,7 +180,7 @@ const locationsList = (props.locations || []).sort((a, b) =>
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                 </svg>
-                Get Directions
+                {props.cityLanding ? `Directions from ${props.cityLanding}` : 'Get Directions'}
               </a>
 
               

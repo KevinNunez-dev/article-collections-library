@@ -6,7 +6,7 @@ interface Props {
   overview: string;
   backgroundclass: string;
   images?: string[];
-  cityLanding?: boolean;
+  cityLanding?: string;
 }
 
 const props = Astro.props;
@@ -209,9 +209,10 @@ const carouselImages = props.images || [
       
         <!-- Benefits list -->
         {props.cityLanding ? <ul class="mb-6 max-w-full">
-          <li><span>Assessment-led care tailored to your needs and goals</span></li>
-          <li><span>Therapist-guided use of the RX2600 Therapeutic Robot when appropriate</span></li>
-          <li><span>Care at RPT Clinic in Troy, Michigan</span></li>
+          <li><img src="/health/landing-assets/img/blue-checkmark.svg" alt="" style="width:20px; height:20px;"><span>Care guided by your assessment, needs, and goals</span></li>
+          <li><img src="/health/landing-assets/img/blue-checkmark.svg" alt="" style="width:20px; height:20px;"><span>DPT-led team at RPT Clinic in Troy</span></li>
+          <li><img src="/health/landing-assets/img/blue-checkmark.svg" alt="" style="width:20px; height:20px;"><span>Therapist-guided use of the RX2600 Therapeutic Robot when appropriate</span></li>
+          <li><img src="/health/landing-assets/img/blue-checkmark.svg" alt="" style="width:20px; height:20px;"><span>Welcoming patients from {props.cityLanding} and nearby communities</span></li>
         </ul> : <ul class="mb-6 max-w-full">
           <li>
             <img src="/health/landing-assets/img/blue-checkmark.svg" alt="checkmark" style="width:20px; height:20px;"> 

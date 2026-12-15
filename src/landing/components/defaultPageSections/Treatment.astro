@@ -15,7 +15,7 @@ interface Props {
   ctaurl: string;
   ctabuttonclass: string;
   ctabuttonclassMobile: string;
-  cityLanding?: boolean;
+  cityLanding?: string;
 }
 
 const props = Astro.props;
@@ -177,7 +177,10 @@ const videoTabs: VideoTab[] = [
     </div>
 
     <!-- Bottom Content -->
-    {props.cityLanding ? <div class="mt-10 px-4 max-w-3xl mx-auto"><p class="text-gray-200 leading-relaxed">Our DPT-led team considers your concerns and goals before recommending care. The RX2600 Therapeutic Robot may be used to address appropriate muscular contributors as part of your plan. Individual experiences vary.</p></div> : <div class="mt-10 px-4 max-w-3xl mx-auto">
+    {props.cityLanding ? <div class="mt-10 px-4 max-w-3xl mx-auto">
+      <p class="mb-4 text-gray-200 leading-relaxed"><strong class="text-white">Looking for care near {props.cityLanding}?</strong> Our DPT-led team at RPT Clinic in Troy starts by discussing your concerns and goals.</p>
+      <p class="mb-10 text-gray-200 leading-relaxed">After assessment, your therapist may use the <strong class="text-white">RX2600 Therapeutic Robot</strong> to address appropriate muscular contributors as part of your plan. Individual experiences vary.</p>
+    </div> : <div class="mt-10 px-4 max-w-3xl mx-auto">
       <p class="mb-4 text-gray-200 leading-relaxed">
         <strong class="text-white">Tried everything and still in pain?</strong> Many of our patients come to us after exhausting options like injections, medications, massage, or even surgery.
       </p>

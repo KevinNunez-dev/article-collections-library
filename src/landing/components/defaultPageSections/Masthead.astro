@@ -232,6 +232,10 @@ const props = Astro.props;
           </div>
           <span class="font-bold">Robotic Precision Therapy</span>
         </div>}
+        {props.cityLanding && <div class="md:hidden text-center text-sm mt-6">
+          <a href="#testimonials" class="text-yellow-500 font-bold review-link">Read Troy patient reviews</a>
+          <p class="font-bold">Robotic Precision Therapy</p>
+        </div>}
         
         <!-- Headline -->
         {props.cityLanding ? <h1 class="mt-8 text-left font-bold text-3xl sm:text-4xl md:text-5xl px-4 md:px-0">{props.headline}</h1> : <><h1 id="dynamicHeadline" class="md:hidden text-left font-bold text-4xl px-4">{props.headline}</h1><h1 id="dynamicHeadline2" class="hidden md:block mt-8 md:mt-10 text-left font-bold text-4xl md:text-5xl">{props.headline}</h1></>}
@@ -271,7 +275,10 @@ const props = Astro.props;
           </div>
           <span id="dynamicSubheading" class="font-bold">From back pain to pinched nerves, shin splints to herniated discs.<br>We treat the root cause, not just the symptoms.</span>
         </div>}
-        {props.cityLanding && <p class="px-4 md:px-0 font-bold text-base">DPT-led care at RPT Clinic in Troy, Michigan. Our team may use the RX2600 Therapeutic Robot as part of an individualized plan after assessment.</p>}
+        {props.cityLanding && <div class="px-4 md:px-0 text-base">
+          <a href="#testimonials" class="hidden md:inline-block text-yellow-500 font-bold review-link mb-2">Read Troy patient reviews</a>
+          <p class="font-bold">For patients from {props.cityLanding}: DPT-led care at RPT Clinic in Troy, Michigan. Our team may use the RX2600 Therapeutic Robot as part of an individualized plan after assessment.</p>
+        </div>}
 
         <!-- Desktop CTA (unchanged from your original) -->
         <button
@@ -333,6 +340,11 @@ const props = Astro.props;
       <h3>No Meds</h3>
       <h3>No Needles</h3>
       <h3>No Surgery</h3>
+    </div>}
+    {props.cityLanding && <div class="hidden md:flex justify-around text-white font-semibold text-2xl lg:text-3xl pb-2 mt-auto">
+      <p>DPT-led care</p>
+      <p>RX2600 technology</p>
+      <p>Troy, Michigan</p>
     </div>}
 
     <!-- Disclaimer -->

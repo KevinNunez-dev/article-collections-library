@@ -11,6 +11,7 @@ export interface ReviewsProps {
   overall: string;
   gmburl: string;
   reviews: Review[];
+  cityLanding?: boolean;
 }
 
 type Review = {
@@ -30,14 +31,14 @@ export default function Reviews(props: ReviewsProps) {
     <div id="reviews" className="bg-#00000 py-10">
       <div className="md:flex md:items-center md:container space-y-4">
         <div className="md:w-1/3 flex flex-col items-center space-y-2">
-          <p className="font-bold text-2xl leading-none">{props.overall}</p>
-          <RatingStars
+          <p className="font-bold text-2xl leading-none">{props.cityLanding ? 'Troy Patient Reviews' : props.overall}</p>
+          {!props.cityLanding && <RatingStars
             p={{
               StarRating: props.totalstars,
             }}
             client:visible
-          />
-          <p className="">Based on <span className="font-bold">{props.totalreviews} reviews</span></p>
+          />}
+          <p className="">{props.cityLanding ? 'Individual experiences vary.' : <>Based on <span className="font-bold">{props.totalreviews} reviews</span></>}</p>
           <a href={props.gmburl} target="_blank"><img src="/health/landing-assets/img/logo-google.svg" alt="Google" className="h-8 w-auto" /></a>
         </div>
 
@@ -77,7 +78,6 @@ export default function Reviews(props: ReviewsProps) {
                 return (
                   <SwiperSlide key={index}>
                     <div className="block p-2">
-                      <a href={review.url}>
                       <div className="bg-white rounded-md shadow-md p-4">
                         <div className="flex justify-between items-start mb-3">
                           <div className="flex space-x-4 items-center">
@@ -86,7 +86,7 @@ export default function Reviews(props: ReviewsProps) {
                           </a>  
                             <div className="space-y-1">
                               <p className="font-bold leading-none">{review.reviewer}</p>
-                              <p className="text-xs text-neutral-500">{review.date}</p>
+                              {!props.cityLanding && <p className="text-xs text-neutral-500">{review.date}</p>}
                             </div>
                           </div>
                           <a href={review.profileurl} target="_blank">
@@ -103,7 +103,6 @@ export default function Reviews(props: ReviewsProps) {
 
                         <a href={review.url} target="_blank" className="text-sm text-neutral-500 hover:underline">Read more</a>
                       </div>
-                      </a>
                     </div>
                   </SwiperSlide>
                 );
