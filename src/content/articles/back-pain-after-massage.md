@@ -17,8 +17,8 @@ publishedAt: 2026-12-16
 updatedAt: 2026-12-16
 author: RPT Clinic Editorial Team
 readingTime: 4
-image: /images/rpt-clinic-treatment-2.jpg
-imageAlt: Patient discussing back-pain care options after a massage
+image: /health/images/Back/backpain-therapist-treating-lower-back.jpg
+imageAlt: Therapist working with a patient’s lower back
 keyTakeaways:
   - Temporary relief or soreness after massage does not identify the source of back pain.
   - Track how symptoms and daily function change after a session.
@@ -48,7 +48,7 @@ related:
 seo:
   title: "Back Pain After Massage: What to Consider Next"
   description: "Learn what to track when back pain returns after massage, how to compare options, and when medical evaluation should come first."
-  image: /images/rpt-clinic-treatment-2.jpg
+  image: /health/images/Back/backpain-therapist-treating-lower-back.jpg
   noindex: false
 ---
 

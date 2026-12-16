@@ -17,8 +17,8 @@ publishedAt: 2026-12-16
 updatedAt: 2026-12-16
 author: RPT Clinic Editorial Team
 readingTime: 4
-image: /images/rpt-clinic-treatment.jpg
-imageAlt: Person taking a movement break during desk work
+image: /health/images/Back/backpain-clinician-evaluating-seated-patient.jpg
+imageAlt: Clinician evaluating a seated patient’s back
 keyTakeaways:
   - Desk work may coincide with upper-back discomfort, but posture alone does not establish its cause.
   - Small position changes and regular movement breaks can make a long workday more manageable.
@@ -48,7 +48,7 @@ related:
 seo:
   title: "Upper Back Pain After Desk Work: Patterns and Next Steps"
   description: "Explore desk-related upper-back discomfort, practical movement breaks, and symptoms that should be assessed promptly."
-  image: /images/rpt-clinic-treatment.jpg
+  image: /health/images/Back/backpain-clinician-evaluating-seated-patient.jpg
   noindex: false
 ---
 

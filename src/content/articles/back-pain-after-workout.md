@@ -17,8 +17,8 @@ publishedAt: 2026-12-16
 updatedAt: 2026-12-16
 author: RPT Clinic Editorial Team
 readingTime: 4
-image: /images/rpt-clinic-treatment-2.jpg
-imageAlt: Person adjusting a workout after back discomfort
+image: /health/images/Back/backpain-hand-on-lower-back-after-workout.jpg
+imageAlt: Person resting a hand on their lower back after a workout
 keyTakeaways:
   - Timing and intensity can help describe workout-related pain, but they do not confirm a strain or other diagnosis.
   - Stop or modify an exercise that causes sharp, increasing, or radiating pain.
@@ -48,7 +48,7 @@ related:
 seo:
   title: "Back Pain After a Workout: What to Consider and When to Pause"
   description: "Learn what to do when back pain follows exercise, how to adjust activity, and which symptoms need urgent assessment."
-  image: /images/rpt-clinic-treatment-2.jpg
+  image: /health/images/Back/backpain-hand-on-lower-back-after-workout.jpg
   noindex: false
 ---
 

@@ -17,8 +17,8 @@ publishedAt: 2026-12-16
 updatedAt: 2026-12-16
 author: RPT Clinic Editorial Team
 readingTime: 4
-image: /images/rpt-clinic-treatment.jpg
-imageAlt: Person beginning gentle movement after waking with back stiffness
+image: /health/images/Back/backpain-seated-stretch-on-mat.jpg
+imageAlt: Person stretching while seated on a mat
 keyTakeaways:
   - Morning stiffness can reflect many factors and does not identify a diagnosis by itself.
   - Track how long stiffness lasts, what eases it, and whether other joints or symptoms are involved.
@@ -47,7 +47,7 @@ related:
 seo:
   title: "Morning Back Stiffness: What to Notice and When to Get Evaluated"
   description: "Track morning back stiffness, try comfortable movement, and learn when symptoms should be assessed by a healthcare professional."
-  image: /images/rpt-clinic-treatment.jpg
+  image: /health/images/Back/backpain-seated-stretch-on-mat.jpg
   noindex: false
 ---
 

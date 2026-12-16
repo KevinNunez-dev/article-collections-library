@@ -17,8 +17,8 @@ publishedAt: 2026-12-16
 updatedAt: 2026-12-16
 author: RPT Clinic Editorial Team
 readingTime: 4
-image: /images/Back/backpain-1.jpg
-imageAlt: Person describing back and leg symptoms during a clinical evaluation
+image: /health/images/Back/backpain-sciatica-hand-on-hip.jpg
+imageAlt: Person holding their hip and lower back
 keyTakeaways:
   - Pain traveling from the back into a leg can have multiple causes; the pattern alone cannot confirm sciatica.
   - Record where symptoms travel and whether sensation, strength, balance, or walking have changed.
@@ -49,7 +49,7 @@ related:
 seo:
   title: "Back Pain That Travels Into the Leg: What to Track"
   description: "Learn what to track when back pain travels into a leg, how sciatica differs from other patterns, and when to seek care."
-  image: /images/Back/backpain-1.jpg
+  image: /health/images/Back/backpain-sciatica-hand-on-hip.jpg
   noindex: false
 ---
 

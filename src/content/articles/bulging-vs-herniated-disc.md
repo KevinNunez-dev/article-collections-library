@@ -17,7 +17,7 @@ publishedAt: 2026-12-16
 updatedAt: 2026-12-16
 author: RPT Clinic Editorial Team
 readingTime: 4
-image: /images/articles/herniated-disc-rpt-clinic.webp
+image: /health/images/Back/backpain-clinician-assessing-lower-back.jpg
 imageAlt: Spine model used to discuss disc findings with a clinician
 keyTakeaways:
   - Bulging and herniated disc are imaging descriptions; the wording alone does not prove what is causing symptoms.
@@ -48,7 +48,7 @@ related:
 seo:
   title: "Bulging Disc vs. Herniated Disc: Understanding the Terms"
   description: "Understand what disc terms can and cannot tell you, how symptoms guide evaluation, and when to seek urgent medical care."
-  image: /images/articles/herniated-disc-rpt-clinic.webp
+  image: /health/images/Back/backpain-clinician-assessing-lower-back.jpg
   noindex: false
 ---
 

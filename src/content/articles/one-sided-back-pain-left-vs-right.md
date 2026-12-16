@@ -18,8 +18,8 @@ publishedAt: 2026-12-16
 updatedAt: 2026-12-16
 author: RPT Clinic Editorial Team
 readingTime: 4
-image: /images/rpt-clinic-treatment.jpg
-imageAlt: Patient discussing one-sided back pain during an assessment
+image: /health/images/Back/backpain-hands-on-lower-back-outdoors-1.jpg
+imageAlt: Person holding their lower back outdoors
 keyTakeaways:
   - Left- and right-sided back pain can share the same musculoskeletal causes; the side alone does not identify a diagnosis.
   - Note the exact location, triggers, spread, associated symptoms, and how the pattern changes.
@@ -49,7 +49,7 @@ related:
 seo:
   title: "One-Sided Back Pain: Left vs. Right Symptoms and What to Do"
   description: "Compare left- and right-sided back pain, learn what to track, and see which warning signs need medical assessment."
-  image: /images/rpt-clinic-treatment.jpg
+  image: /health/images/Back/backpain-hands-on-lower-back-outdoors-1.jpg
   noindex: false
 ---
 

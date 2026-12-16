@@ -654,7 +654,7 @@ const defaultImages = [
 
 export function getArticleThumbnail(
   articleId: string,
-  _fallback?: string,
+  fallback?: string,
   title = "",
   category = "",
 ) {
@@ -663,6 +663,7 @@ export function getArticleThumbnail(
   if (creditedThumbnails[articleId]) return creditedThumbnails[articleId].src;
   if (photoByArticleId[articleId]) return photoByArticleId[articleId].src;
   if (imageByArticleId[articleId]) return imageByArticleId[articleId];
+  if (fallback) return fallback;
   if (/\bback\b|spine|sciatica|disc/.test(searchableText))
     return "/health/images/Back/backpain.jpg";
   if (/\bneck\b|shoulder/.test(searchableText))

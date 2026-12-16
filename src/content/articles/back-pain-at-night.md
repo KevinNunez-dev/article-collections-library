@@ -17,8 +17,8 @@ publishedAt: 2026-12-16
 updatedAt: 2026-12-16
 author: RPT Clinic Editorial Team
 readingTime: 4
-image: /images/rpt-clinic-treatment-2.jpg
-imageAlt: Person noting nighttime back pain and sleep changes
+image: /health/images/Back/backpain-arching-back-on-sofa.jpg
+imageAlt: Person arching their back while seated on a sofa
 keyTakeaways:
   - Nighttime pain can have several explanations; the timing alone does not identify a condition.
   - Pain that is persistent, worsening, or not easing with rest should be discussed promptly with a healthcare professional.
@@ -47,7 +47,7 @@ related:
 seo:
   title: "Back Pain at Night: What to Notice and When to Seek Care"
   description: "Learn what to track when back pain disrupts sleep, when to arrange medical advice, and which warning signs should not wait."
-  image: /images/rpt-clinic-treatment-2.jpg
+  image: /health/images/Back/backpain-arching-back-on-sofa.jpg
   noindex: false
 ---
 

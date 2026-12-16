@@ -17,8 +17,8 @@ publishedAt: 2026-12-16
 updatedAt: 2026-12-16
 author: RPT Clinic Editorial Team
 readingTime: 4
-image: /images/articles/spinal-stenosis-rpt-clinic.webp
-imageAlt: Clinician reviewing options for spinal stenosis symptoms
+image: /health/images/Back/backpain-therapist-hands-assessing-back.jpg
+imageAlt: Therapist assessing a patient’s back
 keyTakeaways:
   - A scan showing narrowing does not by itself determine symptoms or the right treatment.
   - Care discussions can include activity, rehabilitation, medication, injections, or surgical assessment depending on the case.
@@ -48,7 +48,7 @@ related:
 seo:
   title: "Spinal Stenosis Treatment Options: Questions for Your Clinician"
   description: "Compare spinal stenosis care discussions, prepare questions for a clinician, and recognize symptoms that need urgent attention."
-  image: /images/articles/spinal-stenosis-rpt-clinic.webp
+  image: /health/images/Back/backpain-therapist-hands-assessing-back.jpg
   noindex: false
 ---
 

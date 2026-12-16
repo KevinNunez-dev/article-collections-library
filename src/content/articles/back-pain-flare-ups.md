@@ -17,8 +17,8 @@ publishedAt: 2026-12-16
 updatedAt: 2026-12-16
 author: RPT Clinic Editorial Team
 readingTime: 4
-image: /images/Back/backpain-1.jpg
-imageAlt: Person recording a change in recurring back pain
+image: /health/images/Back/backpain-hands-on-lower-back-outdoors-2.jpg
+imageAlt: Person resting their hands on their lower back outdoors
 keyTakeaways:
   - A flare-up describes a change in symptoms; it does not reveal the cause or prove new damage.
   - Check first for new neurological or other urgent warning signs.
@@ -48,7 +48,7 @@ related:
 seo:
   title: "Back Pain Flare-Ups: What to Track and When to Get Help"
   description: "Learn what to record during a back-pain flare-up, how to adjust activity, and when symptoms need medical attention."
-  image: /images/Back/backpain-1.jpg
+  image: /health/images/Back/backpain-hands-on-lower-back-outdoors-2.jpg
   noindex: false
 ---
 
